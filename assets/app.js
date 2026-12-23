@@ -5,6 +5,7 @@
   const ZALO_PHONE = '0943786864';
   const CONTACT_EMAIL = 'junbui1809@gmail.com';
   const MAX_NOTE_LEN = 600;
+  const AUTO_CYCLE_MS = 5500;
 
   const reducedMotionMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
   const finePointerMQ = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -13,16 +14,15 @@
   const isFinePointer = () => finePointerMQ.matches;
 
   /* ------------------------------------------------------------------------
-     Authentic Critically-Damped / Under-Damped Spring Solver
+     Spring Solver (interruptible, velocity-preserving, auto-sleeps at rest)
      ------------------------------------------------------------------------ */
-  function createSpring(initial, { response = 0.34, damping = 1.0 } = {}) {
+  function createSpring(initial, { response = 0.32, damping = 0.90 } = {}) {
     let value = initial;
     let target = initial;
     let velocity = 0;
 
     return {
       get value() { return value; },
-      get target() { return target; },
       setTarget(next, nextVelocity) {
         target = next;
         if (typeof nextVelocity === 'number') velocity = nextVelocity;
@@ -42,8 +42,7 @@
         const omega = (2 * Math.PI) / response;
         const k = omega * omega;
         const c = 2 * damping * omega;
-        const displacement = value - target;
-        const accel = -k * displacement - c * velocity;
+        const accel = -k * (value - target) - c * velocity;
         velocity += accel * safeDt;
         value += velocity * safeDt;
 
@@ -57,7 +56,6 @@
     };
   }
 
-  /* Spring loop manager (auto-sleeps when settled = zero idle CPU) */
   const activeSprings = new Set();
   let springRaf = 0;
   let lastSpringTs = 0;
@@ -66,8 +64,7 @@
     const dt = lastSpringTs ? (ts - lastSpringTs) / 1000 : 1 / 60;
     lastSpringTs = ts;
     for (const task of Array.from(activeSprings)) {
-      const done = task.update(dt);
-      if (done) activeSprings.delete(task);
+      if (task.update(dt)) activeSprings.delete(task);
     }
     if (activeSprings.size > 0) {
       springRaf = requestAnimationFrame(tickSprings);
@@ -85,9 +82,8 @@
     }
   }
 
-  /* Apple exponential-decay momentum projection & rubber-band damping */
-  function projectMomentum(velocityPxPerSec, decel = 0.996) {
-    return (velocityPxPerSec / 1000) * decel / (1 - decel);
+  function projectMomentum(vel, decel = 0.994) {
+    return (vel / 1000) * decel / (1 - decel);
   }
 
   function rubberband(overshoot, dim, c = 0.55) {
@@ -95,28 +91,28 @@
   }
 
   /* ------------------------------------------------------------------------
-     Project Galleries & Bilingual Dictionary (real facts only)
+     Real Project Data & Complete Bilingual Dictionary
      ------------------------------------------------------------------------ */
   const GALLERIES = {
     hotel: {
       title: 'Grand Hotel Booking',
       images: [
-        { src: 'assets/images/hotel-home.webp', vi: 'Trang chủ & tìm phòng trống', en: 'Home page & availability search' },
-        { src: 'assets/images/hotel-rooms.webp', vi: 'Danh sách 28 phòng & bộ lọc', en: '28 rooms catalog & filters' },
-        { src: 'assets/images/hotel-detail.webp', vi: 'Chi tiết phòng & kiểm tra quỹ phòng', en: 'Room details & availability check' },
-        { src: 'assets/images/hotel-booking.webp', vi: 'Đặt phòng & tạm tính chi phí', en: 'Booking form & price breakdown' },
-        { src: 'assets/images/hotel-lookup.webp', vi: 'Tra cứu phiếu xác nhận đặt phòng', en: 'Reservation lookup console' },
-        { src: 'assets/images/hotel-login.webp', vi: 'Cổng đăng nhập & đăng ký', en: 'Sign-in & registration portal' },
+        { src: 'assets/images/hotel-home.webp', vi: 'Trang chủ & tìm phòng trống', en: 'Home page & room search' },
+        { src: 'assets/images/hotel-rooms.webp', vi: 'Danh mục 28 phòng & bộ lọc tìm kiếm', en: '28-room catalog & search filters' },
+        { src: 'assets/images/hotel-detail.webp', vi: 'Chi tiết phòng & kiểm tra phòng trống', en: 'Room details & live availability' },
+        { src: 'assets/images/hotel-booking.webp', vi: 'Biểu mẫu đặt phòng & tính tổng tiền', en: 'Booking form & price breakdown' },
+        { src: 'assets/images/hotel-lookup.webp', vi: 'Tra cứu & quản lý mã đặt phòng', en: 'Booking lookup & status check' },
+        { src: 'assets/images/hotel-login.webp', vi: 'Trang đăng nhập & đăng ký tài khoản', en: 'Sign-in & account registration' },
       ],
     },
     meal: {
       title: '9MEAL9LIFE',
       images: [
-        { src: 'assets/images/meal-home.webp', vi: 'Trang chủ 9MEAL9LIFE', en: '9MEAL9LIFE home page' },
-        { src: 'assets/images/meal-products.webp', vi: 'Cửa hàng 157 sản phẩm & bộ lọc', en: '157-product store & category filters' },
-        { src: 'assets/images/meal-fridge.webp', vi: 'Tủ lạnh thông minh gợi ý món', en: 'Smart fridge meal recommender' },
-        { src: 'assets/images/meal-blog.webp', vi: 'Cẩm nang ẩm thực Recipe-to-Cart', en: 'Recipe-to-cart cooking guide' },
-        { src: 'assets/images/meal-login.webp', vi: 'Đăng nhập tài khoản', en: 'Account sign-in' },
+        { src: 'assets/images/meal-home.webp', vi: 'Trang chủ cửa hàng 9MEAL9LIFE', en: '9MEAL9LIFE store home page' },
+        { src: 'assets/images/meal-products.webp', vi: 'Cửa hàng 157 sản phẩm & bộ lọc', en: '157-product catalog & filters' },
+        { src: 'assets/images/meal-fridge.webp', vi: 'Tủ lạnh thông minh gợi ý món ăn', en: 'Smart fridge meal suggestions' },
+        { src: 'assets/images/meal-blog.webp', vi: 'Cẩm nang công thức & thêm nhanh vào giỏ', en: 'Recipe guide with quick cart add' },
+        { src: 'assets/images/meal-login.webp', vi: 'Trang đăng nhập tài khoản', en: 'Account sign-in' },
       ],
     },
   };
@@ -125,45 +121,45 @@
     vi: [
       {
         label: 'Bước 01 — Tiếp nhận yêu cầu',
-        text: 'Người dùng gửi album ảnh phòng và mô tả ngắn ngay trong Telegram Bot. Hệ thống chỉ phản hồi đúng ID đã cấp phép và chờ xác nhận trước khi chạy.',
+        text: 'Người vận hành gửi bộ ảnh phòng và thông tin cơ bản qua Telegram Bot. Công cụ chỉ nhận lệnh từ đúng tài khoản được cấp phép và chờ duyệt trước khi đăng.',
       },
       {
         label: 'Bước 02 — Gemini AI soạn nội dung song ngữ',
-        text: 'Tự động viết lại bài đăng tiếng Việt cho nhóm nội địa và tiếng Anh cho Marketplace theo bộ quy tắc định dạng riêng, giảm lặp nội dung khi đăng nhiều nơi.',
+        text: 'Trí tuệ nhân tạo Gemini tự động biên tập hai phiên bản: tiếng Việt cho nhóm trong nước và tiếng Anh cho Marketplace theo đúng cấu trúc đã cài đặt.',
       },
       {
-        label: 'Bước 03 — Chuẩn hóa ảnh & dọn file tạm',
-        text: 'Pillow xử lý làm sạch metadata và chuẩn hóa ảnh trước khi tải lên, đồng thời tự xóa thư mục tạm sau mỗi lượt đăng để tránh đầy ổ đĩa.',
+        label: 'Bước 03 — Chuẩn hóa ảnh & dọn tệp tạm',
+        text: 'Tự động gỡ thông tin thừa, chuẩn hóa ảnh trước khi tải lên (bằng thư viện Pillow) và xóa sạch tệp tạm sau mỗi lượt chạy để máy tính không bị đầy bộ nhớ.',
       },
       {
         label: 'Bước 04 — Đăng bài tự động qua Playwright',
-        text: 'Thao tác trình duyệt bằng Chrome profile riêng đã đăng nhập sẵn, hỗ trợ đăng vào nhóm ghim cố định và Facebook Marketplace kèm danh sách nhóm quản lý theo khu vực.',
+        text: 'Mở trình duyệt Chrome riêng đã đăng nhập sẵn (qua Playwright) để đăng tin lên các nhóm đã ghim và Facebook Marketplace theo danh sách quản lý từng khu vực.',
       },
     ],
     en: [
       {
         label: 'Step 01 — Receive request via Telegram',
-        text: 'The operator sends room photos and brief notes inside the Telegram Bot. Access is restricted to the authorized user ID and waits for approval before running.',
+        text: 'The operator sends room photos and basic notes through the Telegram Bot. Only authorized user IDs can trigger actions, and posts wait for approval before publishing.',
       },
       {
         label: 'Step 02 — Bilingual drafting with Gemini AI',
-        text: 'Generates both Vietnamese posts for local groups and English listings for Marketplace following custom formatting rules.',
+        text: 'Gemini prepares two ready-to-post versions: Vietnamese for local groups and English for Marketplace, following your formatting guidelines.',
       },
       {
         label: 'Step 03 — Image prep & automatic cleanup',
-        text: 'Pillow prepares images before upload and cleans up temporary media automatically after each run to keep disk usage tidy.',
+        text: 'Removes unnecessary metadata, prepares photos for upload with Pillow, and clears temporary files after each run so storage stays clean.',
       },
       {
         label: 'Step 04 — Publish via Playwright Chrome',
-        text: 'Uses a dedicated signed-in Chrome profile to publish into pinned groups and Facebook Marketplace alongside area-organized group lists.',
+        text: 'Uses a dedicated signed-in Chrome profile automated by Playwright to publish into pinned groups and Facebook Marketplace organized by area.',
       },
     ],
   };
 
   const I18N = {
     vi: {
-      'meta.title': 'Jun Bùi — Thiết kế Website & Công cụ Tự động hóa',
-      'meta.description': 'Jun Bùi — Building web products and automation tools. Thiết kế website bán hàng, đặt phòng, hệ thống quản lý nội bộ và công cụ tự động hóa tích hợp AI theo yêu cầu.',
+      'meta.title': 'Jun Bùi — Phát triển Website & Công cụ Tự động hóa',
+      'meta.description': 'Jun Bùi — Building web products and automation tools. Thiết kế website bán hàng, đặt phòng, hệ thống quản lý và công cụ tự động hóa tích hợp AI theo nhu cầu thực tế.',
       'nav.skip': 'Bỏ qua đến nội dung chính',
       'nav.ariaMain': 'Điều hướng chính',
       'nav.ariaLang': 'Chọn ngôn ngữ',
@@ -172,148 +168,145 @@
       'nav.ariaMobile': 'Menu di động',
       'nav.work': 'Dự án',
       'nav.services': 'Dịch vụ',
-      'nav.packages': 'Gói làm',
-      'nav.support': 'Hỗ trợ',
+      'nav.packages': 'Các gói',
+      'nav.support': 'Cam kết',
       'nav.process': 'Quy trình',
       'nav.faq': 'Hỏi đáp',
       'nav.contact': 'Liên hệ',
-      'nav.cta': 'Trao đổi',
-      'hero.status': 'Nhận dự án web tại TP.\u00a0HCM',
+      'nav.cta': 'Liên hệ',
+      'hero.status': 'Nhận dự án tại TP.\u00a0HCM & từ xa',
       'hero.title': 'Website và công\u00a0cụ tự\u00a0động\u00a0hóa được thiết\u00a0kế để vận\u00a0hành thật.',
-      'hero.lead': 'Xây dựng website bán hàng, đặt phòng, trang quản trị và tool AI gọn nhẹ, báo giá theo yêu\u00a0cầu và hỗ trợ rõ ràng sau bàn\u00a0giao.',
+      'hero.lead': 'Mình xây dựng website bán hàng, đặt phòng, hệ thống quản lý và công\u00a0cụ tự\u00a0động\u00a0hóa tích hợp AI — dễ sử dụng, rõ ràng chi phí và hỗ trợ sau bàn\u00a0giao.',
       'hero.bio': 'Building web products and automation tools.',
-      'hero.ctaPrimary': 'Nhắn trao đổi nhu cầu',
-      'hero.ctaSecondary': 'Xem dự án thực tế',
-      'hero.meta1Label': 'Hình thức hợp tác',
-      'hero.meta1Val': 'Làm việc trực tiếp, báo giá theo yêu\u00a0cầu',
-      'hero.meta2Label': 'Khu vực',
-      'hero.meta2Val': 'TP.\u00a0Hồ\u00a0Chí\u00a0Minh & từ xa toàn\u00a0quốc',
+      'hero.ctaPrimary': 'Trao đổi dự án',
+      'hero.ctaSecondary': 'Xem dự án',
       'hero.ariaPreview': 'Xem trước dự án',
       'hero.ariaZoom': 'Phóng to ảnh xem trước',
       'hero.zoomHint': 'Phóng to',
       'hero.previewHotelDesc': 'Đặt phòng, tra cứu đơn & quản trị khách\u00a0sạn',
       'hero.previewMealDesc': 'Cửa hàng thực phẩm & trợ lý Bếp Trưởng AI',
       'hero.previewPosterDesc': 'Bot Telegram, Gemini AI & Playwright Chrome',
+      'hero.previewPosterHeadline': 'FB Room Poster — Tự\u00a0động\u00a0hóa qua Telegram',
       'hero.countPhotos': '{n} ảnh',
       'hero.countFlow': '4 bước',
       'stage.poster.n1': 'Telegram Bot',
       'stage.poster.d1': 'Nhận ảnh & duyệt bài từ xa',
       'stage.poster.n2': 'Gemini AI',
       'stage.poster.d2': 'Soạn song ngữ Việt – Anh',
-      'stage.poster.n3': 'Xử lý ảnh',
-      'stage.poster.d3': 'Chuẩn hóa & dọn file tạm',
+      'stage.poster.n3': 'Chuẩn hóa ảnh',
+      'stage.poster.d3': 'Gỡ thông tin thừa & dọn tệp tạm',
       'stage.poster.n4': 'Playwright Chrome',
       'stage.poster.d4': 'Đăng nhóm & Marketplace',
       'stage.poster.cta': 'Xem chi tiết quy trình',
-      'profile.p1Label': 'Nền tảng',
-      'profile.p1Val': 'Sinh viên CNTT & vận hành thực tế',
-      'profile.p1Desc': 'Có trải nghiệm vận hành mảng cho thuê căn hộ dịch vụ, BĐS.',
+      'cred.roleLabel': 'Chuyên môn',
+      'cred.roleVal': 'Phát triển web & tự\u00a0động\u00a0hóa',
+      'cred.expLabel': 'Kinh nghiệm',
+      'cred.expVal': 'Vận hành căn hộ dịch\u00a0vụ & bất\u00a0động\u00a0sản',
+      'cred.stackLabel': 'Công nghệ',
       'work.title': 'Dự án thực tế',
-      'work.subtitle': 'Chọn ảnh thu nhỏ để xem từng màn hình, hoặc nhấn trực tiếp vào khung ảnh để phóng to.',
+      'work.subtitle': 'Chọn ảnh thu nhỏ để xem từng màn hình, hoặc nhấn trực tiếp vào ảnh lớn để phóng to.',
       'work.viewSource': 'Xem mã nguồn',
-      'work.ariaStack': 'Công nghệ sử dụng',
-      'work.hotel.kind': 'Website đặt phòng & quản trị',
+      'work.hotel.kind': 'Website đặt phòng & quản lý khách\u00a0sạn',
       'work.hotel.ariaZoom': 'Phóng to ảnh Grand Hotel Booking',
       'work.hotel.ariaThumbs': 'Chọn ảnh Grand Hotel Booking',
       'work.hotel.cap0': 'Trang chủ & tìm phòng trống',
-      'work.hotel.summary': 'Hệ thống đặt phòng gồm giao diện khách, tra cứu & hủy đơn, API JSON và cổng quản trị phân quyền Admin / Lễ tân.',
-      'work.hotel.f1': '28 phòng mẫu, 7 hạng phòng, lọc giá & phòng trống',
-      'work.hotel.f2': 'Đặt phòng trực tuyến kèm tạm tính & phiếu xác nhận',
-      'work.hotel.f3': 'Quản trị phòng, đơn đặt và bảng thống kê',
-      'work.hotel.f4': 'CSRF, PDO, rate limiting & .htaccess',
+      'work.hotel.summary': 'Hệ thống đặt phòng trực tuyến giúp khách dễ tìm phòng, đặt và tra cứu đơn; nhân viên quản lý tập trung trên trang quản trị có phân quyền rõ ràng.',
+      'work.hotel.f1': 'Danh mục 28 phòng mẫu thuộc 7 hạng phòng, lọc theo giá, tiện nghi và tình trạng còn trống',
+      'work.hotel.f2': 'Đặt phòng trực tuyến tự động tính tổng tiền, thuế, phí dịch\u00a0vụ và cấp mã xác nhận đơn',
+      'work.hotel.f3': 'Trang quản trị phân quyền Quản trị viên và Lễ tân để quản lý phòng, đơn đặt và thống kê',
+      'work.hotel.f4': 'Bảo vệ dữ liệu và tài khoản (chống gửi biểu mẫu giả mạo, truy vấn an toàn, giới hạn truy cập bất thường)',
       'work.hotel.inquire': 'Tư vấn web tương tự',
       'work.meal.kind': 'Website bán hàng & trợ lý AI',
       'work.meal.ariaZoom': 'Phóng to ảnh 9MEAL9LIFE',
       'work.meal.ariaThumbs': 'Chọn ảnh 9MEAL9LIFE',
-      'work.meal.cap0': 'Trang chủ 9MEAL9LIFE',
-      'work.meal.summary': 'Cửa hàng thực phẩm tươi sạch tích hợp Bếp Trưởng AI (Groq / Gemini), gợi ý món từ tủ lạnh và quản trị đa mục.',
-      'work.meal.f1': '157 sản phẩm qua 8 nhóm, giỏ hàng & mã giảm giá',
-      'work.meal.f2': 'Tủ lạnh AI gợi ý set món & nguyên liệu cần mua bù',
-      'work.meal.f3': 'Công thức Recipe-to-Cart thêm nguyên liệu nhanh',
-      'work.meal.f4': 'Quản trị sản phẩm, đơn, khách & nhật ký AI',
+      'work.meal.cap0': 'Trang chủ cửa hàng 9MEAL9LIFE',
+      'work.meal.summary': 'Cửa hàng thực phẩm tươi sạch tích hợp trợ lý AI gợi ý món ăn theo nguyên liệu sẵn có, kèm trang quản trị sản phẩm và đơn hàng đầy đủ.',
+      'work.meal.f1': 'Danh mục 157 sản phẩm qua 8 nhóm, tìm kiếm nhanh, giỏ hàng, danh sách yêu thích và mã giảm giá',
+      'work.meal.f2': 'Tủ lạnh thông minh gợi ý mâm cơm phù hợp và chỉ rõ những nguyên liệu còn thiếu để mua thêm',
+      'work.meal.f3': 'Cẩm nang công thức cho phép thêm trọn bộ nguyên liệu món ăn vào giỏ hàng chỉ bằng một lần bấm',
+      'work.meal.f4': 'Quản trị sản phẩm, đơn hàng, khách hàng, bài viết, phản hồi và lịch sử gợi ý của trợ lý AI',
       'work.meal.inquire': 'Tư vấn web tương tự',
-      'work.poster.kind': 'Công cụ tự động hóa nội bộ',
-      'work.poster.summary': 'Tự động hóa đăng tin cho thuê phòng lên Facebook Groups & Marketplace trực tiếp qua Telegram Bot.',
+      'work.poster.kind': 'Công\u00a0cụ tự\u00a0động\u00a0hóa nội bộ',
+      'work.poster.summary': 'Công\u00a0cụ tự\u00a0động\u00a0hóa đăng tin cho thuê phòng và căn hộ lên Facebook Groups cùng Marketplace, điều khiển trực tiếp qua Telegram Bot.',
       'work.poster.flowTitle': 'Luồng vận hành thực tế',
       'work.poster.privateBadge': 'Mã nguồn riêng tư',
       'work.poster.s1Title': 'Gửi ảnh & thông tin qua Telegram',
       'work.poster.s1Desc': 'Chỉ tài khoản được cấp quyền mới điều khiển và duyệt bài từ xa.',
       'work.poster.s2Title': 'Gemini AI viết lại nội dung',
       'work.poster.s2Desc': 'Sinh song song bản tiếng Việt và tiếng Anh theo quy tắc riêng.',
-      'work.poster.s3Title': 'Làm sạch & xử lý ảnh',
-      'work.poster.s3Desc': 'Chuẩn hóa ảnh trước khi đăng và tự dọn file tạm sau mỗi lượt chạy.',
+      'work.poster.s3Title': 'Chuẩn hóa hình ảnh tự động',
+      'work.poster.s3Desc': 'Gỡ thông tin thừa, tối ưu ảnh trước khi đăng và xóa sạch tệp tạm sau mỗi lượt chạy.',
       'work.poster.s4Title': 'Đăng nhóm & Marketplace',
       'work.poster.s4Desc': 'Đăng vào các nhóm mục tiêu qua trình duyệt Chrome cấu hình riêng.',
-      'work.poster.demoNote': 'Demo gửi riêng khi trao đổi',
-      'work.poster.f1': 'Điều khiển & duyệt bài từ xa qua Telegram',
-      'work.poster.f2': 'Quét và quản lý nhóm theo từng khu\u00a0vực',
-      'work.poster.f3': 'Song song bài tiếng Việt & tiếng Anh',
-      'work.poster.f4': 'File khởi chạy nhanh trên Windows',
+      'work.poster.demoNote': 'Video demo gửi riêng khi trao đổi.',
+      'work.poster.f1': 'Điều khiển hoàn toàn qua Telegram, chọn nhóm và duyệt bài trước khi đăng',
+      'work.poster.f2': 'Quét và quản lý danh sách nhóm đã tham gia theo từng khu\u00a0vực',
+      'work.poster.f3': 'Tạo song song bài tiếng Việt cho nhóm nội địa và tiếng Anh cho Marketplace',
+      'work.poster.f4': 'Kèm tệp khởi chạy nhanh trên Windows, dễ dùng với người không chuyên kỹ thuật',
       'work.poster.requestDemo': 'Yêu cầu xem demo',
       'services.title': 'Dịch vụ cung cấp',
-      'services.subtitle': 'Làm đúng phần cần dùng, tránh tính năng dư thừa.',
-      'services.choose': 'Chọn hạng mục này',
+      'services.subtitle': 'Nhấn từng hạng mục để xem chi tiết phạm vi triển khai.',
+      'services.choose': 'Trao đổi hạng mục này',
       'services.s1.title': 'Website kinh doanh & bán hàng',
-      'services.s1.desc': 'Cho cửa hàng, cá nhân kinh doanh và doanh nghiệp nhỏ cần trang giới thiệu rõ ràng hoặc bán hàng trực tuyến.',
+      'services.s1.desc': 'Cửa hàng trực tuyến, landing page và hệ thống quản lý đơn hàng rõ ràng.',
       'services.s1.i1': 'Landing page quảng cáo hoặc giới thiệu dịch\u00a0vụ',
-      'services.s1.i2': 'Web cửa hàng có lọc, giỏ hàng và đặt hàng',
-      'services.s1.i3': 'Mã giảm giá, theo dõi đơn & khách hàng',
-      'services.s1.i4': 'Quản trị tự cập nhật nội dung, giá & ảnh',
+      'services.s1.i2': 'Website cửa hàng có lọc sản phẩm, giỏ hàng và đặt hàng',
+      'services.s1.i3': 'Mã giảm giá, theo dõi đơn và quản lý khách hàng',
+      'services.s1.i4': 'Trang quản trị để tự cập nhật nội dung, giá và hình ảnh',
       'services.s2.title': 'Website đặt phòng & quản lý nội bộ',
-      'services.s2.desc': 'Phù hợp khách sạn, căn hộ dịch vụ, phòng trọ mini, spa hoặc đội ngũ cần bảng điều khiển riêng.',
-      'services.s2.i1': 'Xem phòng/dịch vụ, lọc tiêu chí & giá',
-      'services.s2.i2': 'Đặt lịch, giữ phòng & tra cứu đơn',
-      'services.s2.i3': 'Phân quyền quản trị viên & nhân viên',
-      'services.s2.i4': 'Dashboard thống kê phục vụ vận hành',
-      'services.s3.title': 'Tool tự động hóa & tích hợp AI',
-      'services.s3.desc': 'Giảm thao tác lặp lại mỗi ngày bằng công cụ viết riêng cho quy trình của bạn.',
-      'services.s3.i1': 'Bot Telegram điều khiển & gửi thông báo',
-      'services.s3.i2': 'Đăng bài, xử lý ảnh & tổng hợp dữ liệu',
-      'services.s3.i3': 'Tích hợp Gemini / Groq AI viết & hỏi đáp',
-      'services.s3.i4': 'Đóng gói file chạy thuận tiện trên Windows',
+      'services.s2.desc': 'Dành cho khách sạn, căn hộ dịch\u00a0vụ, phòng trọ mini, spa hoặc đội ngũ cần bảng điều khiển theo dõi riêng.',
+      'services.s2.i1': 'Trang xem phòng/dịch\u00a0vụ, lọc theo tiêu chí và giá',
+      'services.s2.i2': 'Đặt lịch, giữ phòng và tra cứu trạng thái đơn',
+      'services.s2.i3': 'Phân quyền nhiều vai trò (quản trị viên, nhân viên)',
+      'services.s2.i4': 'Bảng thống kê tổng quan phục vụ vận hành hàng ngày',
+      'services.s3.title': 'Công\u00a0cụ tự\u00a0động\u00a0hóa & tích hợp AI',
+      'services.s3.desc': 'Giảm thao tác lặp lại mỗi ngày bằng công\u00a0cụ viết riêng cho quy trình của bạn.',
+      'services.s3.i1': 'Bot Telegram điều khiển tác vụ và gửi thông báo',
+      'services.s3.i2': 'Công\u00a0cụ đăng bài, chuẩn hóa ảnh và tổng hợp dữ liệu',
+      'services.s3.i3': 'Tích hợp AI (Gemini / Groq) hỗ trợ soạn nội dung hoặc hỏi đáp',
+      'services.s3.i4': 'Đóng gói tệp khởi chạy tiện lợi trên Windows',
       'services.s4.title': 'Nâng cấp, sửa lỗi & tối ưu web có sẵn',
-      'services.s4.desc': 'Hỗ trợ website PHP/MySQL, React hoặc JavaScript đang gặp lỗi, giao diện cũ hoặc cần mở rộng tính năng.',
-      'services.s4.i1': 'Sửa lỗi chức năng, CSDL & hiển thị',
-      'services.s4.i2': 'Tối ưu hiển thị mượt trên điện thoại',
-      'services.s4.i3': 'Cải thiện tốc độ tải & dung lượng ảnh',
-      'services.s4.i4': 'Rà soát bảo mật (SQLi, CSRF, phân quyền)',
-      'support.title': 'Hỗ trợ & cam\u00a0kết khi làm\u00a0việc',
-      'support.subtitle': 'Không chỉ giao file code — phần quan trọng là giúp bạn vận hành ổn định sau bàn\u00a0giao.',
-      'support.c1.title': 'Tư vấn đúng nhu cầu',
-      'support.c1.desc': 'Nghe kỹ mục tiêu trước khi đề xuất, không vẽ thêm tính năng dư thừa.',
-      'support.c2.title': 'Chuẩn điện thoại & máy tính',
-      'support.c2.desc': 'Kiểm tra trên nhiều kích thước màn hình để khách thao tác dễ dàng.',
-      'support.c3.title': 'Hỗ trợ domain & hosting',
-      'support.c3.desc': 'Hướng dẫn mua/cấu hình tên miền, hosting đứng tên bạn và đưa web lên chạy.',
-      'support.c4.title': 'Bàn giao mã nguồn & DB',
-      'support.c4.desc': 'Chuyển giao đầy đủ mã nguồn, cơ sở dữ liệu và tài khoản quản trị.',
-      'support.c5.title': 'Hướng dẫn & hỗ trợ sau bàn giao',
-      'support.c5.desc': 'Hướng dẫn tự quản lý nội dung, đơn hàng và hỗ trợ theo thỏa thuận.',
-      'support.c6.title': 'Minh bạch phạm vi & bảo mật',
-      'support.c6.desc': 'Chốt rõ tính năng, tiến độ và chi phí trước khi làm; giữ kín dữ liệu.',
-      'packages.title': 'Gói triển khai tham khảo',
-      'packages.subtitle': 'Chi phí phụ thuộc vào phạm vi thực tế. Gửi mô tả ngắn để nhận báo giá chi tiết.',
-      'packages.quote': 'Báo giá theo yêu\u00a0cầu',
+      'services.s4.desc': 'Hỗ trợ website PHP/MySQL, React hoặc JavaScript cần sửa lỗi hoặc mở rộng tính năng.',
+      'services.s4.i1': 'Sửa lỗi chức năng, cơ sở dữ liệu và lỗi hiển thị',
+      'services.s4.i2': 'Chỉnh giao diện tương thích mượt trên điện thoại',
+      'services.s4.i3': 'Tối ưu tốc độ tải trang và dung lượng hình ảnh',
+      'services.s4.i4': 'Rà soát bảo mật cơ bản (chống chèn mã dữ liệu, giả mạo yêu\u00a0cầu, sai phân quyền)',
+      'packages.title': 'Các gói dịch\u00a0vụ',
+      'packages.subtitle': 'Chi phí được báo rõ theo phạm vi thực tế trước khi bắt đầu — không phát sinh ngoài thỏa thuận.',
       'packages.popular': 'Phổ biến',
       'packages.cta': 'Nhận báo giá gói này',
       'packages.p1.name': 'Cơ bản',
-      'packages.p1.fit': 'Landing page, web giới thiệu cá nhân hoặc cửa\u00a0hàng\u00a0nhỏ.',
-      'packages.p1.f1': 'Giao diện gọn đẹp, chuẩn điện thoại',
-      'packages.p1.f2': 'Thông tin dịch vụ, ảnh & nút Zalo/Email',
-      'packages.p1.f3': 'Tối ưu tốc độ & thẻ chia sẻ mạng xã hội',
-      'packages.p1.f4': 'Hỗ trợ đưa lên mạng & hướng dẫn cơ bản',
+      'packages.p1.fit': 'Trang giới thiệu cá nhân, landing page hoặc cửa\u00a0hàng\u00a0nhỏ.',
+      'packages.p1.f1': 'Giao diện gọn đẹp, hiển thị tốt trên điện thoại',
+      'packages.p1.f2': 'Thông tin dịch\u00a0vụ, thư viện ảnh và nút Zalo/Email',
+      'packages.p1.f3': 'Tối ưu tốc độ tải và hiển thị đẹp khi chia sẻ mạng xã hội',
+      'packages.p1.f4': 'Hỗ trợ đưa website lên mạng và hướng dẫn chỉnh cơ bản',
       'packages.p2.name': 'Tiêu chuẩn',
-      'packages.p2.fit': 'Web bán hàng, đặt phòng hoặc dịch vụ có trang\u00a0quản\u00a0trị.',
-      'packages.p2.f1': 'Giao diện khách, lọc & đặt hàng/đặt phòng',
-      'packages.p2.f2': 'Quản trị sản phẩm, phòng, giá & đơn',
-      'packages.p2.f3': 'Phân quyền & bảo mật form/API cơ bản',
-      'packages.p2.f4': 'Bàn giao mã nguồn, CSDL & hướng dẫn',
+      'packages.p2.fit': 'Website bán hàng, đặt phòng hoặc dịch\u00a0vụ có trang\u00a0quản\u00a0trị.',
+      'packages.p2.f1': 'Giao diện khách hàng, tìm kiếm, lọc và đặt hàng/đặt phòng',
+      'packages.p2.f2': 'Trang quản trị tự cập nhật sản phẩm, phòng, giá và đơn',
+      'packages.p2.f3': 'Phân quyền người dùng và bảo vệ biểu mẫu, dữ liệu cơ bản',
+      'packages.p2.f4': 'Bàn giao mã nguồn, cơ sở dữ liệu và hướng dẫn vận hành',
       'packages.p3.name': 'Theo yêu cầu',
-      'packages.p3.fit': 'Tool tự động hóa, tích hợp AI hoặc hệ thống quản\u00a0lý\u00a0riêng.',
-      'packages.p3.f1': 'Phân tích quy trình & thiết kế luồng riêng',
-      'packages.p3.f2': 'Bot Telegram, tự động hóa trình duyệt',
-      'packages.p3.f3': 'Tích hợp API (AI, email, thanh toán)',
-      'packages.p3.f4': 'Cài đặt, hướng dẫn chạy & tinh chỉnh',
+      'packages.p3.fit': 'Công\u00a0cụ tự\u00a0động\u00a0hóa, tích hợp AI hoặc hệ thống quản\u00a0lý\u00a0riêng.',
+      'packages.p3.f1': 'Khảo sát công việc hiện tại và thiết kế cách tự\u00a0động\u00a0hóa phù hợp',
+      'packages.p3.f2': 'Bot Telegram, tự\u00a0động\u00a0hóa trình duyệt hoặc xử lý dữ liệu',
+      'packages.p3.f3': 'Kết nối dịch\u00a0vụ bên thứ ba (AI, gửi email, thanh toán)',
+      'packages.p3.f4': 'Cài đặt, hướng dẫn chạy thực tế và hỗ trợ tinh chỉnh',
+      'support.title': 'Cam\u00a0kết & hỗ trợ sau bàn\u00a0giao',
+      'support.subtitle': 'Không chỉ giao mã nguồn — điều quan trọng là bạn sử dụng ổn định và yên tâm về lâu dài.',
+      'support.c1.title': 'Tư vấn đúng mục tiêu',
+      'support.c1.desc': 'Đề xuất đúng phần cần thiết, tránh tốn chi phí cho những tính năng bạn không dùng đến.',
+      'support.c2.title': 'Hiển thị tốt trên mọi thiết bị',
+      'support.c2.desc': 'Kiểm tra trên nhiều kích thước điện thoại và máy tính để khách thao tác dễ dàng.',
+      'support.c3.title': 'Hỗ trợ tên miền & hosting',
+      'support.c3.desc': 'Hướng dẫn đăng ký tên miền, hosting đứng tên bạn và đưa website lên mạng.',
+      'support.c4.title': 'Bàn giao mã nguồn & cơ sở dữ liệu',
+      'support.c4.desc': 'Chuyển giao đầy đủ mã nguồn, cơ sở dữ liệu và tài khoản quản trị rõ ràng.',
+      'support.c5.title': 'Hướng dẫn & hỗ trợ sau bàn giao',
+      'support.c5.desc': 'Hướng dẫn tự quản lý nội dung, đơn hàng và hỗ trợ kỹ thuật theo thỏa thuận dự án.',
+      'support.c6.title': 'Minh bạch phạm vi & bảo mật',
+      'support.c6.desc': 'Chốt rõ tính năng, tiến độ và chi phí trước khi làm; giữ kín thông tin và dữ liệu.',
       'process.title': 'Quy trình làm\u00a0việc',
       'process.subtitle': 'Rõ từng mốc để bạn chủ động theo dõi và góp ý trước khi nghiệm thu.',
       'process.s1.title': 'Trao đổi yêu cầu',
@@ -323,19 +316,18 @@
       'process.s3.title': 'Dựng bản demo',
       'process.s3.desc': 'Triển khai giao diện và luồng chính để góp ý sớm.',
       'process.s4.title': 'Hoàn thiện & kiểm thử',
-      'process.s4.desc': 'Chỉnh theo phản hồi, test điện thoại/máy tính & sửa lỗi.',
+      'process.s4.desc': 'Chỉnh sửa theo phản hồi, kiểm thử trên điện thoại và máy tính trước khi bàn giao.',
       'process.s5.title': 'Bàn giao & hỗ trợ',
-      'process.s5.desc': 'Cài đặt lên host, chuyển giao mã nguồn & hướng dẫn.',
+      'process.s5.desc': 'Triển khai website lên mạng, chuyển giao mã nguồn và hướng dẫn sử dụng.',
       'faq.title': 'Câu hỏi thường gặp',
-      'faq.subtitle': 'Những điều khách hàng hay hỏi trước khi bắt đầu dự án web hoặc tool tự động hóa.',
-      'faq.nudge': 'Còn câu hỏi khác? Nhắn trực tiếp',
+      'faq.subtitle': 'Những điều khách hàng thường hỏi trước khi bắt đầu dự án website hoặc công\u00a0cụ tự\u00a0động\u00a0hóa.',
       'faq.q1.q': 'Chưa có tên miền và hosting thì làm thế nào?',
       'faq.q1.a': 'Không vấn đề gì. Mình tư vấn gói tên miền và hosting phù hợp (để bạn đứng tên sở hữu trực tiếp), rồi hỗ trợ cài đặt và trỏ web lên hoạt động hoàn chỉnh.',
       'faq.q2.q': 'Chi phí và hình thức thanh toán ra sao?',
       'faq.q2.a': 'Mỗi dự án được báo giá riêng dựa trên số lượng trang và tính năng thực tế. Quy trình chuẩn là cọc một phần theo thỏa thuận để bắt đầu, xem demo ổn định rồi mới thanh toán phần còn lại khi bàn giao.',
       'faq.q3.q': 'Thời gian hoàn thiện mất khoảng bao lâu?',
-      'faq.q3.a': 'Tùy độ phức tạp: landing page thường nhanh hơn web bán hàng, đặt phòng có trang quản trị hoặc tool tự động hóa. Thời hạn cụ thể luôn được chốt trước khi bắt đầu.',
-      'faq.q4.q': 'Làm xong có phát sinh thêm tính năng mới được không?',
+      'faq.q3.a': 'Tùy độ phức tạp: landing page thường hoàn thiện nhanh hơn website bán hàng, hệ thống đặt phòng có trang quản trị hoặc công\u00a0cụ tự\u00a0động\u00a0hóa. Thời gian cụ thể luôn được thống nhất trước khi bắt đầu.',
+      'faq.q4.q': 'Sau này muốn mở rộng thêm tính năng có được không?',
       'faq.q4.a': 'Được. Mã nguồn viết rõ ràng để dễ mở rộng. Nếu yêu cầu ngoài danh sách đã chốt ban đầu, mình báo trước chi phí và thời gian làm thêm để bạn quyết định.',
       'faq.q5.q': 'Tôi không rành kỹ thuật thì có tự quản lý được không?',
       'faq.q5.a': 'Với web có trang quản trị, bạn tự thêm/sửa sản phẩm, phòng, giá và xem đơn hàng ngay trên giao diện tiếng Việt. Bàn giao luôn kèm hướng dẫn sử dụng chi tiết.',
@@ -348,24 +340,24 @@
       'contact.locationVal': 'TP.\u00a0Hồ\u00a0Chí\u00a0Minh, Việt Nam',
       'contact.copyPhone': 'Sao chép số điện thoại',
       'contact.copyEmail': 'Sao chép email',
-      'form.title': 'Tạo nhanh tin nhắn yêu\u00a0cầu',
-      'form.nameLabel': 'Tên của bạn',
-      'form.namePlaceholder': 'Ví dụ: Anh Minh / Chị Lan',
-      'form.serviceLabel': 'Hạng mục quan tâm',
+      'form.title': 'Gửi yêu\u00a0cầu dự án',
+      'form.nameLabel': 'Họ tên của bạn',
+      'form.namePlaceholder': 'Ví dụ: Minh / Lan',
+      'form.serviceLabel': 'Dịch\u00a0vụ bạn cần',
       'form.optEcommerce': 'Website kinh doanh & bán hàng',
       'form.optBooking': 'Website đặt phòng & quản lý nội bộ',
-      'form.optAutomation': 'Tool tự động hóa & tích hợp AI',
+      'form.optAutomation': 'Công cụ tự động hóa & tích hợp AI',
       'form.optMaintenance': 'Nâng cấp, sửa lỗi & tối ưu web có sẵn',
       'form.optOther': 'Nhu cầu khác',
-      'form.packageLabel': 'Gói tham khảo',
+      'form.packageLabel': 'Gói dịch\u00a0vụ',
       'form.pkgUnsure': 'Cần tư vấn chọn gói phù hợp',
-      'form.pkgBasic': 'Cơ bản (báo giá theo yêu cầu)',
-      'form.pkgStandard': 'Tiêu chuẩn (báo giá theo yêu cầu)',
-      'form.pkgCustom': 'Theo yêu cầu (báo giá theo yêu cầu)',
-      'form.noteLabel': 'Mô tả ngắn nhu cầu',
-      'form.notePlaceholder': 'Ngành nghề, tính năng cần có hoặc đường dẫn tham khảo...',
+      'form.pkgBasic': 'Cơ bản',
+      'form.pkgStandard': 'Tiêu chuẩn',
+      'form.pkgCustom': 'Theo yêu cầu',
+      'form.noteLabel': 'Mô tả nhu cầu',
+      'form.notePlaceholder': 'Ngành nghề, tính năng mong muốn hoặc đường dẫn tham khảo...',
       'form.previewToggle': 'Xem trước nội dung tin nhắn',
-      'form.sendZalo': 'Chép & mở Zalo',
+      'form.sendZalo': 'Sao chép & mở Zalo',
       'form.sendEmail': 'Gửi qua Email',
       'form.copyOnly': 'Sao chép',
       'form.copiedBtn': 'Đã sao chép',
@@ -381,8 +373,8 @@
       'toast.copyFail': 'Không thể tự sao chép. Vui lòng gửi qua Email hoặc Zalo 0943786864.',
     },
     en: {
-      'meta.title': 'Jun Bùi — Web Development & Automation Services',
-      'meta.description': 'Jun Bùi — Building web products and automation tools. Custom e-commerce websites, booking platforms, internal dashboards, and AI automation tools.',
+      'meta.title': 'Jun Bùi — Web & Automation Developer',
+      'meta.description': 'Jun Bùi — Building web products and automation tools. Custom e-commerce stores, booking websites, internal dashboards, and AI automation tools.',
       'nav.skip': 'Skip to main content',
       'nav.ariaMain': 'Primary navigation',
       'nav.ariaLang': 'Language selector',
@@ -391,148 +383,145 @@
       'nav.ariaMobile': 'Mobile menu',
       'nav.work': 'Projects',
       'nav.services': 'Services',
-      'nav.packages': 'Packages',
-      'nav.support': 'Support',
+      'nav.packages': 'Tiers',
+      'nav.support': 'Commitments',
       'nav.process': 'Process',
       'nav.faq': 'FAQ',
       'nav.contact': 'Contact',
-      'nav.cta': 'Inquire',
-      'hero.status': 'Available for web projects in HCMC',
+      'nav.cta': 'Contact',
+      'hero.status': 'Available in HCMC & remote',
       'hero.title': 'Websites and automation tools built to run real operations.',
-      'hero.lead': 'Custom storefronts, booking platforms, admin dashboards, and lightweight AI tools — custom-quoted and supported after handover.',
+      'hero.lead': 'I build online stores, booking platforms, internal dashboards, and AI-assisted automation tools — easy to manage, clearly scoped, and supported after launch.',
       'hero.bio': 'Building web products and automation tools.',
-      'hero.ctaPrimary': 'Discuss your project',
+      'hero.ctaPrimary': 'Discuss a project',
       'hero.ctaSecondary': 'View projects',
-      'hero.meta1Label': 'Engagement',
-      'hero.meta1Val': 'Direct collaboration, custom quotes',
-      'hero.meta2Label': 'Location',
-      'hero.meta2Val': 'Ho Chi Minh City & remote',
       'hero.ariaPreview': 'Project preview',
       'hero.ariaZoom': 'Enlarge preview screenshot',
       'hero.zoomHint': 'Enlarge',
-      'hero.previewHotelDesc': 'Hotel booking, lookup & staff console',
+      'hero.previewHotelDesc': 'Online booking, lookup & staff console',
       'hero.previewMealDesc': 'Food store with smart fridge & AI chef',
       'hero.previewPosterDesc': 'Telegram bot, Gemini AI & Playwright',
+      'hero.previewPosterHeadline': 'FB Room Poster — Telegram Automation Flow',
       'hero.countPhotos': '{n} shots',
       'hero.countFlow': '4 steps',
       'stage.poster.n1': 'Telegram Bot',
       'stage.poster.d1': 'Upload photos & approve remotely',
       'stage.poster.n2': 'Gemini AI',
-      'stage.poster.d2': 'Drafts VI & EN captions',
+      'stage.poster.d2': 'Drafts VI & EN listings',
       'stage.poster.n3': 'Image Prep',
-      'stage.poster.d3': 'Sanitize & clean temp media',
+      'stage.poster.d3': 'Clean metadata & temp files',
       'stage.poster.n4': 'Playwright Chrome',
       'stage.poster.d4': 'Groups & Marketplace posting',
       'stage.poster.cta': 'Inspect workflow details',
-      'profile.p1Label': 'Background',
-      'profile.p1Val': 'IT student & real operations',
-      'profile.p1Desc': 'Hands-on experience operating serviced apartments and rental real estate.',
+      'cred.roleLabel': 'Focus',
+      'cred.roleVal': 'Web & Automation Developer',
+      'cred.expLabel': 'Background',
+      'cred.expVal': 'Serviced apartments & rental operations',
+      'cred.stackLabel': 'Stack',
       'work.title': 'Selected projects',
       'work.subtitle': 'Switch screens with thumbnails below, or click the main shot to enlarge.',
       'work.viewSource': 'View source',
-      'work.ariaStack': 'Tech stack',
-      'work.hotel.kind': 'Booking & management website',
+      'work.hotel.kind': 'Hotel booking & management website',
       'work.hotel.ariaZoom': 'Enlarge Grand Hotel Booking screenshot',
       'work.hotel.ariaThumbs': 'Choose Grand Hotel Booking screenshot',
-      'work.hotel.cap0': 'Home page & availability search',
-      'work.hotel.summary': 'Complete hotel booking platform with guest storefront, lookup & cancellation, JSON API, and Admin / Receptionist roles.',
-      'work.hotel.f1': '28 sample rooms, 7 categories, price & availability filters',
-      'work.hotel.f2': 'Online booking flow with cost breakdown & confirmation slip',
-      'work.hotel.f3': 'Admin console for rooms, bookings & overview metrics',
-      'work.hotel.f4': 'CSRF, PDO prepared statements, rate limit & .htaccess',
+      'work.hotel.cap0': 'Home page & room search',
+      'work.hotel.summary': 'An online booking system helping guests search, book, and check reservations effortlessly, paired with a role-based staff console for daily operations.',
+      'work.hotel.f1': '28 sample rooms across 7 categories with price, amenity, and live availability filters',
+      'work.hotel.f2': 'Online booking automatically calculates totals, taxes, service fees, and confirmation codes',
+      'work.hotel.f3': 'Admin and Receptionist roles for managing rooms, reservations, and overview metrics',
+      'work.hotel.f4': 'Baseline security for forms, data, and accounts (access control, request throttling, safe database queries)',
       'work.hotel.inquire': 'Ask about a similar site',
-      'work.meal.kind': 'E-commerce & AI assistant',
+      'work.meal.kind': 'E-commerce store & AI assistant',
       'work.meal.ariaZoom': 'Enlarge 9MEAL9LIFE screenshot',
       'work.meal.ariaThumbs': 'Choose 9MEAL9LIFE screenshot',
-      'work.meal.cap0': '9MEAL9LIFE home page',
-      'work.meal.summary': 'Fresh-food store combining an AI chef assistant (Groq / Gemini), fridge-based meal suggestions, and multi-module admin.',
-      'work.meal.f1': '157 products across 8 categories, cart & vouchers',
-      'work.meal.f2': 'Smart fridge recommends sets & missing ingredients',
-      'work.meal.f3': 'Recipe-to-Cart adds full dish ingredients fast',
-      'work.meal.f4': 'Admin for products, orders, users & AI logs',
+      'work.meal.cap0': '9MEAL9LIFE store home page',
+      'work.meal.summary': 'A fresh-food online store featuring an AI meal assistant that suggests recipes from what is already in your fridge, backed by a full store management panel.',
+      'work.meal.f1': '157 products across 8 categories with quick search, cart, wishlist, and promo codes',
+      'work.meal.f2': 'Smart fridge tool suggests meal sets and highlights missing ingredients to add',
+      'work.meal.f3': 'Recipe guides add every needed ingredient to the cart in a single click',
+      'work.meal.f4': 'Management panel for products, orders, customers, articles, feedback, and AI suggestion logs',
       'work.meal.inquire': 'Ask about a similar site',
       'work.poster.kind': 'Internal automation tool',
-      'work.poster.summary': 'Automates posting rental listings to Facebook Groups & Marketplace directly from a Telegram Bot.',
+      'work.poster.summary': 'Automates posting rental listings to Facebook Groups and Marketplace directly through a Telegram Bot.',
       'work.poster.flowTitle': 'Actual workflow',
       'work.poster.privateBadge': 'Private codebase',
       'work.poster.s1Title': 'Send photos & details on Telegram',
-      'work.poster.s1Desc': 'Restricted to the authorized ID for remote control and approval.',
-      'work.poster.s2Title': 'Gemini AI drafts captions',
-      'work.poster.s2Desc': 'Generates Vietnamese and English versions using custom rules.',
-      'work.poster.s3Title': 'Image preparation & cleanup',
-      'work.poster.s3Desc': 'Processes photos before upload and clears temp files automatically.',
+      'work.poster.s1Desc': 'Only authorized user IDs can trigger actions and approve posts remotely.',
+      'work.poster.s2Title': 'Gemini AI drafts listings',
+      'work.poster.s2Desc': 'Writes parallel Vietnamese and English versions following custom formatting rules.',
+      'work.poster.s3Title': 'Automated image preparation',
+      'work.poster.s3Desc': 'Strips extra metadata, optimizes photos before upload, and clears temp files after each run.',
       'work.poster.s4Title': 'Post to groups & Marketplace',
-      'work.poster.s4Desc': 'Publishes to target groups via a dedicated Chrome profile.',
-      'work.poster.demoNote': 'Demo shared privately on request',
-      'work.poster.f1': 'Remote control & approval via Telegram',
-      'work.poster.f2': 'Scans and organizes groups by area',
-      'work.poster.f3': 'Parallel VI group & EN Marketplace posts',
-      'work.poster.f4': 'One-click Windows launchers included',
+      'work.poster.s4Desc': 'Publishes to target groups through a dedicated signed-in Chrome profile.',
+      'work.poster.demoNote': 'Demo video shared privately on request.',
+      'work.poster.f1': 'Controlled via Telegram with target group selection and approval before posting',
+      'work.poster.f2': 'Scans and organizes joined groups by area',
+      'work.poster.f3': 'Parallel Vietnamese group posts and English Marketplace listings',
+      'work.poster.f4': 'Includes one-click Windows launchers built for non-technical operators',
       'work.poster.requestDemo': 'Request a demo',
       'services.title': 'Services',
-      'services.subtitle': 'Scoped around what you actually need — zero unnecessary bloat.',
-      'services.choose': 'Select this service',
+      'services.subtitle': 'Expand any item to review the concrete scope of work.',
+      'services.choose': 'Discuss this service',
       'services.s1.title': 'Business & e-commerce websites',
-      'services.s1.desc': 'For shops, independent sellers, and small businesses needing a clear presence or online store.',
-      'services.s1.i1': 'Landing pages for ads or service showcases',
-      'services.s1.i2': 'Online stores with filters, cart & checkout',
-      'services.s1.i3': 'Vouchers, order tracking & customer records',
-      'services.s1.i4': 'Admin panel to update items, prices & images',
+      'services.s1.desc': 'Online stores, landing pages, and clear order management systems.',
+      'services.s1.i1': 'Landing pages for ad campaigns or service showcases',
+      'services.s1.i2': 'Online stores with filters, shopping cart, and checkout',
+      'services.s1.i3': 'Promo codes, order tracking, and customer management',
+      'services.s1.i4': 'Admin panel to update content, pricing, and images',
       'services.s2.title': 'Booking & internal management systems',
-      'services.s2.desc': 'For hotels, serviced apartments, clinics, spas, or teams needing operational dashboards.',
-      'services.s2.i1': 'Listings with category, amenity & price filters',
-      'services.s2.i2': 'Booking forms, reservations & status lookup',
-      'services.s2.i3': 'Role-based permissions for admins & staff',
+      'services.s2.desc': 'Built for hotels, serviced apartments, clinics, spas, or teams needing custom dashboards.',
+      'services.s2.i1': 'Listings with category, amenity, and price filters',
+      'services.s2.i2': 'Booking forms, reservations, and status lookup',
+      'services.s2.i3': 'Role-based permissions for admins and staff',
       'services.s2.i4': 'Overview dashboards for daily operations',
       'services.s3.title': 'Automation tools & AI integration',
-      'services.s3.desc': 'Cut repetitive daily tasks with focused utilities built for your workflow.',
-      'services.s3.i1': 'Telegram bots for commands & alerts',
-      'services.s3.i2': 'Posting, image prep & data scripts',
-      'services.s3.i3': 'Gemini / Groq AI drafting or Q&A',
-      'services.s3.i4': 'Packaged Windows launchers for easy runs',
+      'services.s3.desc': 'Cut repetitive daily tasks with utilities tailored to your workflow.',
+      'services.s3.i1': 'Telegram bots for remote commands and alerts',
+      'services.s3.i2': 'Publishing assistants, image preparation, and data scripts',
+      'services.s3.i3': 'AI integration (Gemini / Groq) for content drafting or Q&A',
+      'services.s3.i4': 'Packaged Windows launchers for easy day-to-day runs',
       'services.s4.title': 'Upgrades, bug fixes & optimization',
-      'services.s4.desc': 'Support for existing PHP/MySQL, React, or JavaScript sites needing fixes or upgrades.',
-      'services.s4.i1': 'Fix functional, DB & layout bugs',
-      'services.s4.i2': 'Smooth mobile responsiveness tuning',
-      'services.s4.i3': 'Speed & image payload optimization',
-      'services.s4.i4': 'Security review (SQLi, CSRF, access control)',
-      'support.title': 'Support & commitments',
-      'support.subtitle': 'Delivering files is half the job — running them reliably afterward matters just as much.',
-      'support.c1.title': 'Practical scoping first',
-      'support.c1.desc': 'Clarify business goals upfront so you never pay for unused features.',
-      'support.c2.title': 'Mobile & desktop ready',
-      'support.c2.desc': 'Checked across screen sizes so visitors navigate smoothly.',
-      'support.c3.title': 'Domain & hosting setup',
-      'support.c3.desc': 'Guidance registering your own domain/hosting and going live.',
-      'support.c4.title': 'Full source & DB handover',
-      'support.c4.desc': 'Clean transfer of source code, database, and admin access.',
-      'support.c5.title': 'Guides & post-launch support',
-      'support.c5.desc': 'Practical walkthroughs plus bug-fix support per agreed terms.',
-      'support.c6.title': 'Clear scope & data care',
-      'support.c6.desc': 'Features, schedule, and quote locked upfront; credentials kept private.',
-      'packages.title': 'Engagement tiers',
-      'packages.subtitle': 'Pricing depends on actual scope. Send a short brief to get a custom quote.',
-      'packages.quote': 'Custom quote',
+      'services.s4.desc': 'Support for existing PHP/MySQL, React, or JavaScript websites needing fixes or new features.',
+      'services.s4.i1': 'Fix functional, database, and layout issues',
+      'services.s4.i2': 'Improve mobile responsiveness across screen sizes',
+      'services.s4.i3': 'Speed up page loads and optimize image payloads',
+      'services.s4.i4': 'Baseline security checks (SQL injection, CSRF, access control)',
+      'packages.title': 'Service tiers',
+      'packages.subtitle': 'Every project is quoted clearly around real scope before work begins — no hidden extras.',
       'packages.popular': 'Popular',
       'packages.cta': 'Request a quote',
       'packages.p1.name': 'Essential',
       'packages.p1.fit': 'Landing pages, personal sites, or compact business showcases.',
-      'packages.p1.f1': 'Clean responsive mobile & desktop layout',
-      'packages.p1.f2': 'Services, gallery & Zalo/Email actions',
-      'packages.p1.f3': 'Fast loading & social sharing metadata',
-      'packages.p1.f4': 'Live setup & basic content walkthrough',
+      'packages.p1.f1': 'Clean responsive layout for phones and desktops',
+      'packages.p1.f2': 'Services, image gallery, and direct Zalo/Email buttons',
+      'packages.p1.f3': 'Fast loading and clean social sharing previews',
+      'packages.p1.f4': 'Live setup and basic content walkthrough',
       'packages.p2.name': 'Standard',
-      'packages.p2.fit': 'Online stores, booking sites, or services with admin panel.',
-      'packages.p2.f1': 'Storefront, filters & booking or checkout flow',
-      'packages.p2.f2': 'Admin panel for items, pricing & orders',
-      'packages.p2.f3': 'User roles & baseline form/API security',
-      'packages.p2.f4': 'Source, DB handover & walkthrough',
+      'packages.p2.fit': 'Online stores, booking sites, or services with an admin panel.',
+      'packages.p2.f1': 'Storefront, search, filters, and booking or checkout flow',
+      'packages.p2.f2': 'Admin panel to manage items, pricing, and orders',
+      'packages.p2.f3': 'User roles and baseline form and data protection',
+      'packages.p2.f4': 'Full source code, database handover, and walkthrough',
       'packages.p3.name': 'Custom',
       'packages.p3.fit': 'Automation tools, AI workflows, or bespoke internal systems.',
-      'packages.p3.f1': 'Workflow review & custom technical design',
-      'packages.p3.f2': 'Telegram bots & browser automation',
-      'packages.p3.f3': 'API integration (AI, email, payments)',
-      'packages.p3.f4': 'Setup, real-world testing & refinements',
+      'packages.p3.f1': 'Workflow review and custom automation design',
+      'packages.p3.f2': 'Telegram bots, browser automation, or data utilities',
+      'packages.p3.f3': 'Third-party integrations (AI, email, payments)',
+      'packages.p3.f4': 'Setup, real-world testing, and refinements',
+      'support.title': 'Commitments & post-launch support',
+      'support.subtitle': 'Delivering source code is half the job — keeping it reliable and easy to run matters just as much.',
+      'support.c1.title': 'Goal-first scoping',
+      'support.c1.desc': 'Focus strictly on what you actually need so you never pay for unused features.',
+      'support.c2.title': 'Ready on every screen',
+      'support.c2.desc': 'Checked across common phones and desktops so visitors navigate smoothly.',
+      'support.c3.title': 'Domain & hosting setup',
+      'support.c3.desc': 'Guidance registering your own domain and hosting, then launching live.',
+      'support.c4.title': 'Source code & database handover',
+      'support.c4.desc': 'Clean transfer of source code, database files, and admin access.',
+      'support.c5.title': 'Walkthroughs & post-launch support',
+      'support.c5.desc': 'Practical usage guides plus technical support per agreed project terms.',
+      'support.c6.title': 'Clear scope & privacy',
+      'support.c6.desc': 'Features, schedule, and quote locked upfront; credentials kept private.',
       'process.title': 'How we work',
       'process.subtitle': 'Clear milestones so you review early before final handover.',
       'process.s1.title': 'Discovery',
@@ -542,32 +531,31 @@
       'process.s3.title': 'Working demo',
       'process.s3.desc': 'Build UI and core flows for early feedback.',
       'process.s4.title': 'Refinement & QA',
-      'process.s4.desc': 'Revise, test mobile/desktop & fix bugs.',
+      'process.s4.desc': 'Revise based on feedback and test across phones and desktops.',
       'process.s5.title': 'Handover & support',
-      'process.s5.desc': 'Deploy live, transfer source & walkthrough.',
+      'process.s5.desc': 'Deploy live, transfer source code, and provide a walkthrough.',
       'faq.title': 'Frequently asked questions',
-      'faq.subtitle': 'Common questions before starting a web or automation project.',
-      'faq.nudge': 'Have another question? Send a message',
+      'faq.subtitle': 'Common questions before starting a website or automation project.',
       'faq.q1.q': 'What if I do not have a domain or hosting yet?',
-      'faq.q1.a': 'No problem. I recommend suitable domain and hosting options registered under your own name, then handle setup and deployment.',
+      'faq.q1.a': 'No problem. I recommend suitable domain and hosting options registered under your own name, then handle setup and launch.',
       'faq.q2.q': 'How are pricing and payment structured?',
-      'faq.q2.a': 'Every project receives a custom quote based on actual scope. Typically an agreed deposit kicks off the work, and the balance is settled once the demo is approved and ready for handover.',
+      'faq.q2.a': 'Every project is priced individually based on actual scope. Typically an agreed deposit starts the work, and the balance is settled after you approve the demo for handover.',
       'faq.q3.q': 'How long does a project usually take?',
-      'faq.q3.a': 'It depends on complexity — a landing page moves faster than a full e-commerce, booking platform, or automation tool. We lock a realistic timeline before starting.',
-      'faq.q4.q': 'Can I add new features after launch?',
+      'faq.q3.a': 'It depends on complexity — a landing page finishes faster than an online store, booking system with admin panel, or custom automation tool. We confirm the schedule before starting.',
+      'faq.q4.q': 'Can I add more features later?',
       'faq.q4.a': 'Yes. Code is structured for future updates. Any feature outside the original agreed scope is quoted clearly upfront before work begins.',
       'faq.q5.q': 'Can I manage content without technical skills?',
       'faq.q5.a': 'For projects with an admin panel, you can update products, rooms, pricing, and orders directly through the web interface. Handover always includes a practical walkthrough.',
       'faq.q6.q': 'Is bug-fix support included after handover?',
-      'faq.q6.a': 'Yes. The warranty period and post-launch support terms are agreed clearly when confirming the project scope.',
+      'faq.q6.a': 'Yes. Bug-fix warranty and post-launch support terms are agreed clearly when confirming the project scope.',
       'contact.title': 'Start a conversation',
-      'contact.lead': 'Reach out via Zalo, Email, or Facebook, or build a ready-to-send brief on the right.',
+      'contact.lead': 'Reach out via Zalo, Email, or Facebook, or draft your inquiry on the right.',
       'contact.zaloLabel': 'Zalo / Phone',
       'contact.locationLabel': 'Location',
       'contact.locationVal': 'Ho Chi Minh City, Vietnam',
       'contact.copyPhone': 'Copy phone number',
       'contact.copyEmail': 'Copy email address',
-      'form.title': 'Quick project brief',
+      'form.title': 'Project brief',
       'form.nameLabel': 'Your name',
       'form.namePlaceholder': 'e.g. Alex / Minh',
       'form.serviceLabel': 'Service needed',
@@ -576,12 +564,12 @@
       'form.optAutomation': 'Automation tool & AI integration',
       'form.optMaintenance': 'Upgrades, bug fixes & optimization',
       'form.optOther': 'Something else',
-      'form.packageLabel': 'Reference tier',
+      'form.packageLabel': 'Selected tier',
       'form.pkgUnsure': 'Help me choose the right tier',
-      'form.pkgBasic': 'Essential (custom quote)',
-      'form.pkgStandard': 'Standard (custom quote)',
-      'form.pkgCustom': 'Custom (custom quote)',
-      'form.noteLabel': 'Short project note',
+      'form.pkgBasic': 'Essential',
+      'form.pkgStandard': 'Standard',
+      'form.pkgCustom': 'Custom',
+      'form.noteLabel': 'Project details',
       'form.notePlaceholder': 'Your business, needed features, or reference links...',
       'form.previewToggle': 'Preview message text',
       'form.sendZalo': 'Copy & open Zalo',
@@ -602,7 +590,7 @@
   };
 
   /* ------------------------------------------------------------------------
-     State & Helpers
+     State & Core Helpers
      ------------------------------------------------------------------------ */
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -611,6 +599,10 @@
   let activePreviewKey = 'hotel';
   let activePosterStep = 0;
   const activeProjectIndex = { hotel: 0, meal: 0 };
+
+  let autoCycleTimer = 0;
+  let userPausedAuto = false;
+  let stageHovered = false;
 
   let lbProject = 'hotel';
   let lbIndex = 0;
@@ -631,9 +623,9 @@
 
   function lockBodyScroll() {
     if (scrollLockCount === 0) {
-      const sbWidth = window.innerWidth - document.documentElement.clientWidth;
+      const sbW = window.innerWidth - document.documentElement.clientWidth;
       document.body.classList.add('is-locked');
-      if (sbWidth > 0) document.body.style.paddingRight = `${sbWidth}px`;
+      if (sbW > 0) document.body.style.paddingRight = `${sbW}px`;
     }
     scrollLockCount += 1;
   }
@@ -662,9 +654,7 @@
         await navigator.clipboard.writeText(str);
         return true;
       }
-    } catch {
-      /* fallback below */
-    }
+    } catch { /* fallback below */ }
     try {
       const ta = document.createElement('textarea');
       ta.value = str;
@@ -682,11 +672,10 @@
   }
 
   /* ------------------------------------------------------------------------
-     Spring Sliding Pill Controller (Nav, Lang Switch, Stage Tabs, WF Rail)
+     Spring Pill Trackers
      ------------------------------------------------------------------------ */
-  function createPillTracker(container, pill, getTarget, { axis = 'x', response = 0.32, damping = 0.86 } = {}) {
+  function createPillTracker(container, pill, getTarget, { axis = 'x', response = 0.30, damping = 0.88 } = {}) {
     if (!container || !pill) return { update: () => {}, snap: () => {} };
-
     const pos = createSpring(0, { response, damping });
     const size = createSpring(0, { response, damping });
     let initialized = false;
@@ -706,9 +695,9 @@
       },
     };
 
-    function measureAndMove(instant = false) {
+    function move(instant = false) {
       const el = getTarget();
-      if (!el || !el.offsetParent && el.offsetWidth === 0) {
+      if (!el || (!el.offsetParent && el.offsetWidth === 0)) {
         pill.classList.remove('is-visible');
         return;
       }
@@ -733,8 +722,8 @@
     }
 
     return {
-      update: () => measureAndMove(false),
-      snap: () => measureAndMove(true),
+      update: () => move(false),
+      snap: () => move(true),
     };
   }
 
@@ -744,18 +733,14 @@
   let wfTracker;
 
   /* ------------------------------------------------------------------------
-     i18n Application (100% DOM + dynamic state + aria/alt/placeholder)
+     i18n Application
      ------------------------------------------------------------------------ */
   function applyLang(lang, { persist = true } = {}) {
     currentLang = lang === 'en' ? 'en' : 'vi';
     document.documentElement.lang = currentLang;
 
     if (persist) {
-      try {
-        localStorage.setItem(STORAGE_KEY, currentLang);
-      } catch {
-        /* ignore storage error */
-      }
+      try { localStorage.setItem(STORAGE_KEY, currentLang); } catch { /* ignore */ }
     }
 
     const titleEl = $('title');
@@ -784,17 +769,15 @@
       btn.setAttribute('aria-pressed', String(active));
     });
 
-    /* Sync dynamic thumbnails aria-label & alt */
     ['hotel', 'meal'].forEach((proj) => {
       const gallery = GALLERIES[proj];
       $$(`[data-switch-project="${proj}"]`).forEach((btn) => {
         const idx = Number(btn.dataset.switchIndex);
         const shot = gallery.images[idx];
         if (!shot) return;
-        const caption = shot[currentLang];
-        btn.setAttribute('aria-label', caption);
+        btn.setAttribute('aria-label', shot[currentLang]);
         const img = $('img', btn);
-        if (img) img.setAttribute('alt', `${gallery.title} — ${caption}`);
+        if (img) img.setAttribute('alt', `${gallery.title} — ${shot[currentLang]}`);
       });
       renderProjectShot(proj, activeProjectIndex[proj], { animate: false });
     });
@@ -805,16 +788,18 @@
     renderLightboxContent();
 
     requestAnimationFrame(() => {
-      if (langTracker) langTracker.update();
-      if (stageTracker) stageTracker.snap();
-      if (navTracker) navTracker.snap();
-      if (wfTracker) wfTracker.snap();
+      langTracker?.update();
+      stageTracker?.snap();
+      navTracker?.snap();
+      wfTracker?.snap();
     });
   }
 
   /* ------------------------------------------------------------------------
-     Hero Stage Preview Switcher (WAI-ARIA Tabs + Roving Tabindex)
+     Hero Cinema Stage Tabs + Gentle Auto-Cycle
      ------------------------------------------------------------------------ */
+  const STAGE_ORDER = ['hotel', 'meal', 'poster'];
+
   function renderStagePreview(key, { animate = true } = {}) {
     activePreviewKey = key;
     const panel = $('#stage-body-panel');
@@ -826,7 +811,7 @@
     const count = $('#stage-count');
     const zoomBtn = $('#stage-zoom-btn');
 
-    $$('.stage-tabs .seg-btn').forEach((btn) => {
+    $$('#stage-tabs .seg-btn').forEach((btn) => {
       const active = btn.dataset.preview === key;
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-selected', String(active));
@@ -834,7 +819,7 @@
       if (active && panel) panel.setAttribute('aria-labelledby', btn.id);
     });
 
-    if (stageTracker) stageTracker.update();
+    stageTracker?.update();
 
     if (key === 'poster') {
       if (imgBtn) imgBtn.hidden = true;
@@ -862,12 +847,22 @@
           img.src = shot.src;
           img.alt = `${gallery.title} — ${shot[currentLang]}`;
           img.classList.remove('is-swapping');
-        }, 120);
+        }, 150);
       } else {
         img.src = shot.src;
         img.alt = `${gallery.title} — ${shot[currentLang]}`;
       }
     }
+  }
+
+  function startAutoCycle() {
+    window.clearInterval(autoCycleTimer);
+    if (isReducedMotion() || userPausedAuto) return;
+    autoCycleTimer = window.setInterval(() => {
+      if (stageHovered || lbOpen || drawerOpen || document.hidden) return;
+      const nextIdx = (STAGE_ORDER.indexOf(activePreviewKey) + 1) % STAGE_ORDER.length;
+      renderStagePreview(STAGE_ORDER[nextIdx], { animate: true });
+    }, AUTO_CYCLE_MS);
   }
 
   /* ------------------------------------------------------------------------
@@ -891,7 +886,7 @@
           img.src = shot.src;
           img.alt = `${gallery.title} — ${shot[currentLang]}`;
           img.classList.remove('is-swapping');
-        }, 110);
+        }, 140);
       } else {
         img.src = shot.src;
         img.alt = `${gallery.title} — ${shot[currentLang]}`;
@@ -913,7 +908,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     FB Room Poster Interactive 4-Step Flow Inspector
+     FB Room Poster 4-Step Flow Inspector
      ------------------------------------------------------------------------ */
   function renderPosterStep(idx, { animate = true } = {}) {
     const list = POSTER_DETAILS[currentLang];
@@ -931,14 +926,12 @@
     if (label) label.textContent = item.label;
     if (text) text.textContent = item.text;
 
-    if (wfTracker) {
-      if (animate) wfTracker.update();
-      else wfTracker.snap();
-    }
+    if (animate) wfTracker?.update();
+    else wfTracker?.snap();
   }
 
   /* ------------------------------------------------------------------------
-     Continuous rAF Scroll-Linked Parallax, Progress & Section Spy
+     Scroll-Linked Cinema 3D Perspective, Progress Bar, Timeline & Nav Spy
      ------------------------------------------------------------------------ */
   let scrollRaf = 0;
   const navIds = ['work', 'services', 'packages', 'support', 'process', 'faq'];
@@ -950,53 +943,45 @@
     const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     const ratio = Math.max(0, Math.min(1, y / docH));
 
-    /* Scroll progress hairline */
     const bar = $('#scroll-progress');
     if (bar) bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
 
-    /* Header scrolled surface tone */
-    const header = $('#site-header');
-    if (header) header.classList.toggle('is-scrolled', y > 24);
-
-    /* Scroll-linked parallax depth on Hero Stage + project screenshots (pure vertical = zero horizontal clip) */
-    if (!isReducedMotion()) {
-      const heroStage = $('#hero-parallax-media');
-      if (heroStage) {
-        const heroP = Math.max(0, Math.min(1, y / 760));
-        const shiftY = heroP * 20;
-        const scale = 1.0 + heroP * 0.025;
-        heroStage.style.transform = `translate3d(0, ${shiftY.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+    /* Hero Cinema Stage 3D Perspective settle */
+    const cinema = $('#cinema-stage');
+    if (cinema) {
+      if (isReducedMotion()) {
+        cinema.style.transform = '';
+      } else {
+        const vh = window.innerHeight || 800;
+        const rect = cinema.parentElement.getBoundingClientRect();
+        // Progress goes 0 (stage lower in viewport) -> 1 (settled near top/center)
+        const p = Math.max(0, Math.min(1, (vh * 0.72 - rect.top) / (vh * 0.60)));
+        const eased = 1 - Math.pow(1 - p, 2);
+        const rotX = (1 - eased) * 6.5;
+        const scale = 0.965 + eased * 0.035;
+        const shiftY = (1 - eased) * 14;
+        cinema.style.transform = `translate3d(0, ${shiftY.toFixed(2)}px, 0) rotateX(${rotX.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
       }
-
-      const vh = window.innerHeight || 800;
-      $$('[data-parallax-card]').forEach((el) => {
-        const r = el.parentElement.getBoundingClientRect();
-        if (r.bottom < -80 || r.top > vh + 80) return;
-        const p = Math.max(0, Math.min(1, (vh - r.top) / Math.max(1, vh + r.height)));
-        const slack = Math.max(0, el.offsetHeight - el.parentElement.clientHeight);
-        const shift = -(p * slack);
-        el.style.transform = `translate3d(0, ${shift.toFixed(2)}px, 0)`;
-      });
     }
 
-    /* Process Rail fill bar linked to viewport scroll */
+    /* Timeline scroll progress fill */
     const railWrap = $('#process-rail-wrap');
     const railFill = $('#process-line-fill');
     if (railWrap && railFill) {
       const r = railWrap.getBoundingClientRect();
       const vh = window.innerHeight || 800;
       const start = vh * 0.85;
-      const end = vh * 0.28;
+      const end = vh * 0.30;
       const p = isReducedMotion() ? 1 : Math.max(0, Math.min(1, (start - r.top) / Math.max(1, start - end)));
       railFill.style.transform = `scaleX(${p.toFixed(4)})`;
-      const nodes = $$('.process-track li', railWrap);
+      const nodes = $$('.timeline-grid li', railWrap);
       nodes.forEach((li, idx) => {
         const thresh = nodes.length > 1 ? idx / (nodes.length - 1) : 0;
         li.classList.toggle('is-reached', p >= thresh - 0.06);
       });
     }
 
-    /* Active section spy for spring nav pill */
+    /* Active nav section spy */
     let matched = '';
     const probeY = y + Math.min(280, (window.innerHeight || 800) * 0.34);
     for (const id of navIds) {
@@ -1011,7 +996,7 @@
       $$('#site-nav a').forEach((a) => {
         a.classList.toggle('is-active', a.dataset.navId === currentNavId);
       });
-      if (navTracker) navTracker.update();
+      navTracker?.update();
     }
   }
 
@@ -1020,49 +1005,20 @@
   }
 
   /* ------------------------------------------------------------------------
-     Fine-Pointer Subtle Spring Tilt & Specular Spotlight on Bento Tiles
+     Cursor-Tracking Hairline Rim-Glow (fine-pointer desktop only)
      ------------------------------------------------------------------------ */
-  function initTiltTiles() {
-    $$('[data-tilt]').forEach((tile) => {
-      const strength = Number(tile.dataset.tiltStrength || 1.4);
-      const rx = createSpring(0, { response: 0.36, damping: 1.0 });
-      const ry = createSpring(0, { response: 0.36, damping: 1.0 });
-      let hovering = false;
-
-      const task = {
-        update(dt) {
-          const doneX = rx.step(dt);
-          const doneY = ry.step(dt);
-          if (!hovering && Math.abs(rx.value) < 0.01 && Math.abs(ry.value) < 0.01 && doneX && doneY) {
-            tile.style.transform = '';
-            return true;
-          }
-          tile.style.transform = `perspective(950px) rotateX(${rx.value.toFixed(3)}deg) rotateY(${ry.value.toFixed(3)}deg)`;
-          return doneX && doneY;
-        },
-      };
-
-      tile.addEventListener('pointermove', (e) => {
+  function initRimGlow() {
+    $$('[data-rim]').forEach((el) => {
+      el.addEventListener('pointermove', (e) => {
         if (!isFinePointer() || isReducedMotion()) return;
-        const r = tile.getBoundingClientRect();
+        const r = el.getBoundingClientRect();
         if (!r.width || !r.height) return;
-        hovering = true;
-        const nx = (e.clientX - r.left) / r.width;
-        const ny = (e.clientY - r.top) / r.height;
-        tile.style.setProperty('--spot-x', `${(nx * 100).toFixed(1)}%`);
-        tile.style.setProperty('--spot-y', `${(ny * 100).toFixed(1)}%`);
-        tile.style.setProperty('--spot-o', '1');
-        rx.setTarget((0.5 - ny) * 2 * strength);
-        ry.setTarget((nx - 0.5) * 2 * strength);
-        scheduleSpring(task);
+        el.style.setProperty('--rim-x', `${(e.clientX - r.left).toFixed(1)}px`);
+        el.style.setProperty('--rim-y', `${(e.clientY - r.top).toFixed(1)}px`);
+        el.style.setProperty('--rim-o', '1');
       }, { passive: true });
-
-      tile.addEventListener('pointerleave', () => {
-        hovering = false;
-        tile.style.setProperty('--spot-o', '0');
-        rx.setTarget(0);
-        ry.setTarget(0);
-        scheduleSpring(task);
+      el.addEventListener('pointerleave', () => {
+        el.style.setProperty('--rim-o', '0');
       }, { passive: true });
     });
   }
@@ -1084,13 +1040,12 @@
     scrim.hidden = false;
     drawer.hidden = false;
     lockBodyScroll();
-    if (toggle) toggle.setAttribute('aria-expanded', 'true');
+    toggle?.setAttribute('aria-expanded', 'true');
 
     drawerOpenRaf = requestAnimationFrame(() => {
       scrim.classList.add('is-open');
       drawer.classList.add('is-open');
-      const closeBtn = $('#drawer-close');
-      if (closeBtn) closeBtn.focus();
+      $('#drawer-close')?.focus();
     });
   }
 
@@ -1104,7 +1059,7 @@
     cancelAnimationFrame(drawerOpenRaf);
     scrim.classList.remove('is-open');
     drawer.classList.remove('is-open');
-    if (toggle) toggle.setAttribute('aria-expanded', 'false');
+    toggle?.setAttribute('aria-expanded', 'false');
 
     drawerCloseTimer = window.setTimeout(() => {
       if (drawerOpen) return;
@@ -1118,7 +1073,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     Swipeable Elastic Lightbox (1:1 Drag + Velocity Projection + Rubber-band)
+     Swipeable Elastic Lightbox
      ------------------------------------------------------------------------ */
   function renderLightboxContent() {
     const gallery = GALLERIES[lbProject];
@@ -1179,7 +1134,8 @@
     cancelAnimationFrame(lbOpenRaf);
     lastTriggerEl = trigger || document.activeElement;
     lbProject = proj;
-    lbIndex = ((idx % GALLERIES[proj].images.length) + GALLERIES[proj].images.length) % GALLERIES[proj].images.length;
+    const len = GALLERIES[proj].images.length;
+    lbIndex = ((idx % len) + len) % len;
     lbDidDrag = false;
     snapLightboxImg();
     renderLightboxContent();
@@ -1190,8 +1146,7 @@
       lockBodyScroll();
       lbOpenRaf = requestAnimationFrame(() => {
         lb.classList.add('is-open');
-        const closeBtn = $('#lightbox-close');
-        if (closeBtn) closeBtn.focus();
+        $('#lightbox-close')?.focus();
       });
     }
   }
@@ -1258,10 +1213,9 @@
       if (history.length > 5) history.shift();
 
       const len = GALLERIES[lbProject].images.length;
-      const atStart = lbIndex === 0 && dx > 0;
-      const atEnd = lbIndex === len - 1 && dx < 0;
+      const atEdge = (lbIndex === 0 && dx > 0) || (lbIndex === len - 1 && dx < 0);
       const width = stage.getBoundingClientRect().width || 360;
-      const visualX = (atStart || atEnd) ? rubberband(dx, width * 0.65) : dx;
+      const visualX = atEdge ? rubberband(dx, width * 0.65) : dx;
 
       lbXSpring.snap(visualX);
       const img = $('#lightbox-img');
@@ -1284,12 +1238,9 @@
 
       const projected = dx + projectMomentum(vel, 0.994) * 0.35;
       const len = GALLERIES[lbProject].images.length;
-
-      if (projected < -68 && lbIndex < len - 1) {
-        stepLightbox(1);
-      } else if (projected > 68 && lbIndex > 0) {
-        stepLightbox(-1);
-      } else {
+      if (projected < -68 && lbIndex < len - 1) stepLightbox(1);
+      else if (projected > 68 && lbIndex > 0) stepLightbox(-1);
+      else {
         lbXSpring.setTarget(0, vel * 0.25);
         scheduleSpring(lbSpringTask);
       }
@@ -1300,7 +1251,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     Brief Builder & Quick Copy Helpers
+     Brief Builder
      ------------------------------------------------------------------------ */
   function buildBriefMessage() {
     const name = ($('#f-name')?.value || '').trim();
@@ -1314,19 +1265,19 @@
     if (currentLang === 'en') {
       const lines = [
         `Hi Jun Bùi,${name ? ` I'm ${name}.` : ''}`,
-        `I'm interested in: ${serviceText}`,
-        `Reference tier: ${pkgText}`,
+        `Service needed: ${serviceText}`,
+        `Selected tier: ${pkgText}`,
       ];
-      if (note) lines.push(`Details: ${note}`);
+      if (note) lines.push(`Project details: ${note}`);
       return lines.join('\n');
     }
 
     const lines = [
       `Chào Jun Bùi,${name ? ` mình là ${name}.` : ''}`,
-      `Hạng mục quan tâm: ${serviceText}`,
-      `Gói tham khảo: ${pkgText}`,
+      `Dịch vụ cần tư vấn: ${serviceText}`,
+      `Gói dự kiến: ${pkgText}`,
     ];
-    if (note) lines.push(`Mô tả nhu cầu: ${note}`);
+    if (note) lines.push(`Nội dung: ${note}`);
     return lines.join('\n');
   }
 
@@ -1336,25 +1287,15 @@
     const counter = $('#note-counter');
     if (pre) pre.textContent = buildBriefMessage();
     if (note && counter) {
-      const len = Math.min(MAX_NOTE_LEN, note.value.length);
-      counter.textContent = `${len} / ${MAX_NOTE_LEN}`;
+      counter.textContent = `${Math.min(MAX_NOTE_LEN, note.value.length)} / ${MAX_NOTE_LEN}`;
     }
   }
 
   function scrollToContactAndFocus() {
-    const contact = $('#contact');
-    if (contact) {
-      contact.scrollIntoView({ behavior: isReducedMotion() ? 'auto' : 'smooth', block: 'start' });
-    }
-    window.setTimeout(() => {
-      const note = $('#f-note');
-      if (note) note.focus({ preventScroll: true });
-    }, isReducedMotion() ? 20 : 420);
+    $('#contact')?.scrollIntoView({ behavior: isReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    window.setTimeout(() => $('#f-note')?.focus({ preventScroll: true }), isReducedMotion() ? 20 : 420);
   }
 
-  /* ------------------------------------------------------------------------
-     Dialog Focus Trap Utility
-     ------------------------------------------------------------------------ */
   function trapTab(e, container) {
     if (e.key !== 'Tab') return;
     const focusables = $$('a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])', container)
@@ -1372,64 +1313,68 @@
   }
 
   /* ------------------------------------------------------------------------
-     Event Wiring
+     Init & Event Wiring
      ------------------------------------------------------------------------ */
   function init() {
-    /* Load persisted language */
     let saved = 'vi';
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw === 'en' || raw === 'vi') saved = raw;
-    } catch {
-      /* ignore */
-    }
+    } catch { /* ignore */ }
 
-    /* Setup spring sliding pill trackers */
     langTracker = createPillTracker(
       $('.lang-switch'),
       $('.lang-switch .seg-pill'),
       () => $('.lang-switch .seg-btn.is-active'),
-      { axis: 'x', response: 0.30, damping: 0.85 }
+      { axis: 'x', response: 0.28, damping: 0.88 }
     );
 
     stageTracker = createPillTracker(
-      $('.stage-tabs'),
-      $('.stage-tabs .seg-pill'),
-      () => $('.stage-tabs .seg-btn.is-active'),
-      { axis: 'x', response: 0.32, damping: 0.86 }
+      $('#stage-tabs'),
+      $('#stage-tabs .seg-pill'),
+      () => $('#stage-tabs .seg-btn.is-active'),
+      { axis: 'x', response: 0.30, damping: 0.88 }
     );
 
     navTracker = createPillTracker(
       $('#site-nav'),
       $('#nav-morph-pill'),
       () => $('#site-nav a.is-active'),
-      { axis: 'x', response: 0.34, damping: 0.90 }
+      { axis: 'x', response: 0.34, damping: 0.92 }
     );
 
     wfTracker = createPillTracker(
       $('.wf-list-wrap'),
       $('#wf-spring-indicator'),
       () => $('.wf-step-btn.is-active'),
-      { axis: 'y', response: 0.34, damping: 0.90 }
+      { axis: 'y', response: 0.32, damping: 0.92 }
     );
 
-    /* Apply initial language & sync pills */
     applyLang(saved, { persist: false });
 
     const yearEl = $('#year');
     if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
-    /* Language buttons */
     $$('.lang-switch .seg-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (btn.dataset.lang !== currentLang) applyLang(btn.dataset.lang);
       });
     });
 
-    /* Hero stage tabs + WAI-ARIA arrow/home/end keyboard support */
-    const stageTabBtns = $$('.stage-tabs .seg-btn');
+    /* Hero stage tabs + WAI-ARIA keyboard + pause auto-cycle on interaction */
+    const cinemaStage = $('#cinema-stage');
+    cinemaStage?.addEventListener('pointerenter', () => { stageHovered = true; }, { passive: true });
+    cinemaStage?.addEventListener('pointerleave', () => { stageHovered = false; }, { passive: true });
+    cinemaStage?.addEventListener('focusin', () => { stageHovered = true; });
+    cinemaStage?.addEventListener('focusout', () => { stageHovered = false; });
+
+    const stageTabBtns = $$('#stage-tabs .seg-btn');
     stageTabBtns.forEach((btn, idx) => {
-      btn.addEventListener('click', () => renderStagePreview(btn.dataset.preview));
+      btn.addEventListener('click', () => {
+        userPausedAuto = true;
+        window.clearInterval(autoCycleTimer);
+        renderStagePreview(btn.dataset.preview);
+      });
       btn.addEventListener('keydown', (e) => {
         let next = -1;
         if (e.key === 'ArrowRight') next = (idx + 1) % stageTabBtns.length;
@@ -1438,40 +1383,39 @@
         else if (e.key === 'End') next = stageTabBtns.length - 1;
         if (next >= 0) {
           e.preventDefault();
+          userPausedAuto = true;
+          window.clearInterval(autoCycleTimer);
           stageTabBtns[next].focus();
           renderStagePreview(stageTabBtns[next].dataset.preview);
         }
       });
     });
 
-    /* Open lightbox from Hero stage */
     const openStageLb = (trigger) => {
       if (activePreviewKey === 'poster') return;
+      userPausedAuto = true;
+      window.clearInterval(autoCycleTimer);
       openLightbox(activePreviewKey, 0, trigger);
     };
     $('#stage-open')?.addEventListener('click', (e) => openStageLb(e.currentTarget));
     $('#stage-zoom-btn')?.addEventListener('click', (e) => openStageLb(e.currentTarget));
 
-    /* Project thumbnail switchers */
     $$('[data-switch-project]').forEach((btn) => {
       btn.addEventListener('click', () => {
         renderProjectShot(btn.dataset.switchProject, Number(btn.dataset.switchIndex));
       });
     });
 
-    /* Project lightbox openers */
     $$('[data-lightbox-project]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         openLightbox(btn.dataset.lightboxProject, Number(btn.dataset.lightboxIndex), e.currentTarget);
       });
     });
 
-    /* FB Poster 4-step workflow selector */
     $$('[data-wf-step]').forEach((btn) => {
       btn.addEventListener('click', () => renderPosterStep(Number(btn.dataset.wfStep)));
     });
 
-    /* Service & package quick selection */
     $$('[data-select-service]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const sel = $('#f-service');
@@ -1490,10 +1434,20 @@
       });
     });
 
-    /* Accordion */
-    $$('.acc-trigger').forEach((btn) => {
+    /* Services & FAQ Accordions */
+    $$('.idx-trigger').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const item = btn.closest('.acc-item');
+        const item = btn.closest('.idx-item');
+        if (!item) return;
+        const willOpen = !item.classList.contains('is-open');
+        item.classList.toggle('is-open', willOpen);
+        btn.setAttribute('aria-expanded', String(willOpen));
+      });
+    });
+
+    $$('.faq-trigger').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const item = btn.closest('.faq-item');
         if (!item) return;
         const willOpen = !item.classList.contains('is-open');
         item.classList.toggle('is-open', willOpen);
@@ -1518,7 +1472,6 @@
       });
     });
 
-    /* Brief builder events */
     ['#f-name', '#f-service', '#f-package', '#f-note'].forEach((id) => {
       const el = $(id);
       if (el) {
@@ -1560,11 +1513,9 @@
 
     $('#btn-email')?.addEventListener('click', () => {
       const subject = currentLang === 'en' ? 'Project inquiry — Jun Bùi' : 'Trao đổi dự án — Jun Bùi';
-      const url = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(buildBriefMessage())}`;
-      window.location.href = url;
+      window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(buildBriefMessage())}`;
     });
 
-    /* Mobile drawer */
     $('#menu-toggle')?.addEventListener('click', (e) => openDrawer(e.currentTarget));
     $('#drawer-close')?.addEventListener('click', () => closeDrawer());
     $('#drawer-scrim')?.addEventListener('click', () => closeDrawer());
@@ -1572,20 +1523,15 @@
       link.addEventListener('click', () => closeDrawer({ restoreFocus: false }));
     });
 
-    /* Lightbox controls */
     $('#lightbox-close')?.addEventListener('click', closeLightbox);
     $('#lightbox-prev')?.addEventListener('click', () => stepLightbox(-1));
     $('#lightbox-next')?.addEventListener('click', () => stepLightbox(1));
     $('#lightbox')?.addEventListener('click', (e) => {
-      if (lbDidDrag) {
-        lbDidDrag = false;
-        return;
-      }
+      if (lbDidDrag) { lbDidDrag = false; return; }
       if (e.target.id === 'lightbox') closeLightbox();
     });
     initLightboxSwipe();
 
-    /* Keyboard navigation & dialog traps */
     document.addEventListener('keydown', (e) => {
       if (lbOpen) {
         const lb = $('#lightbox');
@@ -1602,7 +1548,6 @@
       }
     });
 
-    /* Scroll & Resize listeners */
     window.addEventListener('scroll', requestScrollTick, { passive: true });
     let resizeTimer = 0;
     window.addEventListener('resize', () => {
@@ -1618,16 +1563,18 @@
 
     reducedMotionMQ.addEventListener?.('change', () => {
       if (isReducedMotion()) {
-        const heroStage = $('#hero-parallax-media');
-        if (heroStage) heroStage.style.transform = '';
-        $$('[data-parallax-card]').forEach((el) => { el.style.transform = ''; });
-        $$('[data-tilt]').forEach((tEl) => { tEl.style.transform = ''; });
+        window.clearInterval(autoCycleTimer);
+        const cinema = $('#cinema-stage');
+        if (cinema) cinema.style.transform = '';
+      } else {
+        startAutoCycle();
       }
       requestScrollTick();
     });
 
-    initTiltTiles();
+    initRimGlow();
     requestScrollTick();
+    startAutoCycle();
 
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
