@@ -14,6 +14,7 @@
   <meta property="og:url" content="https://junpuii.github.io/">
   <meta property="og:image" content="https://junpuii.github.io/assets/images/hotel-home.webp">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://junpuii.github.io/">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d1520'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%23d4b47a' stroke-opacity='0.55' stroke-width='2'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='700' font-size='25' fill='%23d4b47a'%3EJB%3C/text%3E%3C/svg%3E">
   <link rel="preload" as="image" href="assets/images/hotel-home.webp" fetchpriority="high">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -77,7 +78,7 @@
 
   <!-- Mobile Navigation Drawer -->
   <div class="drawer-scrim" id="drawer-scrim" hidden></div>
-  <aside class="mobile-drawer" id="mobile-drawer" aria-label="Menu di động" data-i18n-aria="nav.ariaMobile" hidden>
+  <aside class="mobile-drawer" id="mobile-drawer" role="dialog" aria-modal="true" aria-label="Menu di động" data-i18n-aria="nav.ariaMobile" hidden>
     <div class="mobile-drawer-head">
       <div class="brand">
         <span class="brand-mark" aria-hidden="true">JB</span>
@@ -152,13 +153,13 @@
               </div>
               <div class="seg-control stage-tabs" role="tablist" aria-label="Xem trước dự án" data-i18n-aria="hero.ariaPreview" data-seg="stage">
                 <span class="seg-pill" aria-hidden="true"></span>
-                <button type="button" class="seg-btn is-active" role="tab" aria-selected="true" data-preview="hotel">Grand Hotel</button>
-                <button type="button" class="seg-btn" role="tab" aria-selected="false" data-preview="meal">9MEAL9LIFE</button>
-                <button type="button" class="seg-btn" role="tab" aria-selected="false" data-preview="poster">FB Poster</button>
+                <button type="button" class="seg-btn is-active" id="stage-tab-hotel" role="tab" aria-selected="true" aria-controls="stage-body-panel" tabindex="0" data-preview="hotel">Grand Hotel</button>
+                <button type="button" class="seg-btn" id="stage-tab-meal" role="tab" aria-selected="false" aria-controls="stage-body-panel" tabindex="-1" data-preview="meal">9MEAL9LIFE</button>
+                <button type="button" class="seg-btn" id="stage-tab-poster" role="tab" aria-selected="false" aria-controls="stage-body-panel" tabindex="-1" data-preview="poster">FB Poster</button>
               </div>
             </div>
 
-            <div class="stage-body">
+            <div class="stage-body" id="stage-body-panel" role="tabpanel" aria-labelledby="stage-tab-hotel">
               <button type="button" class="stage-viewport" id="stage-open" aria-label="Phóng to ảnh xem trước" data-i18n-aria="hero.ariaZoom">
                 <img id="stage-img" src="assets/images/hotel-home.webp" alt="Trang chủ website đặt phòng khách sạn Grand Hotel Booking" width="1280" height="800" fetchpriority="high" decoding="async">
               </button>
@@ -462,7 +463,7 @@
               <p class="project-summary" data-i18n="work.poster.summary">Công cụ tự động hóa quy trình đăng tin cho thuê phòng và căn hộ lên Facebook Groups cùng Marketplace, vận hành trực tiếp qua Telegram Bot để giảm thao tác lặp lại mỗi ngày.</p>
               <ul class="feature-list">
                 <li data-i18n="work.poster.f1">Điều khiển hoàn toàn qua Telegram, chọn nhóm và duyệt nội dung trước khi đăng</li>
-                <li data-i18n="work.poster.f2">Quét và quản lý danh sách nhóm đã tham gia theo từng khu vực</li>
+                <li data-i18n="work.poster.f2">Quét và quản lý danh sách nhóm đã tham gia theo từng khu&nbsp;vực</li>
                 <li data-i18n="work.poster.f3">Tạo song song bài tiếng Việt cho nhóm nội địa và tiếng Anh cho Marketplace</li>
                 <li data-i18n="work.poster.f4">Có sẵn file khởi chạy nhanh trên Windows cho người không rành kỹ thuật</li>
               </ul>
@@ -561,7 +562,7 @@
     <section class="section section-alt" id="support">
       <div class="container split-layout">
         <div class="split-sticky" data-reveal>
-          <h2 data-i18n="support.title">Hỗ trợ &amp; cam kết khi làm việc</h2>
+          <h2 data-i18n="support.title">Hỗ trợ &amp; cam&nbsp;kết khi làm&nbsp;việc</h2>
           <p data-i18n="support.subtitle">Không dừng lại ở việc giao file code — phần quan trọng là giúp bạn vận hành ổn định và yên tâm sử dụng lâu dài.</p>
         </div>
 
@@ -825,7 +826,8 @@
               <dd class="channel-value">
                 <a href="https://zalo.me/0943786864" target="_blank" rel="noopener noreferrer">0943786864</a>
                 <button type="button" class="copy-chip" data-copy-value="0943786864" aria-label="Sao chép số điện thoại" data-i18n-aria="contact.copyPhone">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <svg class="icon-done" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
                 </button>
               </dd>
             </div>
@@ -834,7 +836,8 @@
               <dd class="channel-value">
                 <a href="mailto:junbui1809@gmail.com">junbui1809@gmail.com</a>
                 <button type="button" class="copy-chip" data-copy-value="junbui1809@gmail.com" aria-label="Sao chép email" data-i18n-aria="contact.copyEmail">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <svg class="icon-done" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
                 </button>
               </dd>
             </div>
@@ -922,7 +925,7 @@
             </button>
           </div>
 
-          <p class="form-hint" data-i18n="form.hint">Nội dung được tạo ngay trên trình duyệt của bạn, không lưu thông tin lên máy chủ trung gian.</p>
+          <p class="form-hint" data-i18n="form.hint">Nội dung được tạo ngay trên trình duyệt của bạn, không lưu thông tin lên máy&nbsp;chủ trung&nbsp;gian.</p>
         </form>
       </div>
     </section>

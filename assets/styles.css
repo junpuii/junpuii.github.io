@@ -708,17 +708,20 @@ h3 {
   padding-inline: 14px;
 }
 
-/* Copy icon swap inside btn-copy */
-#btn-copy .icon-done {
+/* Copy icon swap inside btn-copy & contact copy chips */
+#btn-copy .icon-done,
+.copy-chip .icon-done {
   display: none;
   color: var(--status);
 }
 
-#btn-copy.is-copied .icon-copy {
+#btn-copy.is-copied .icon-copy,
+.copy-chip.is-copied .icon-copy {
   display: none;
 }
 
-#btn-copy.is-copied .icon-done {
+#btn-copy.is-copied .icon-done,
+.copy-chip.is-copied .icon-done {
   display: block;
 }
 
@@ -726,8 +729,21 @@ h3 {
   color: var(--status);
 }
 
+.copy-chip.is-copied {
+  border-color: rgba(52, 211, 153, 0.45);
+  background: var(--status-soft);
+}
+
+.magnetic-btn.is-magnetic {
+  transition:
+    transform 0.12s linear,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.24s var(--ease-out);
+}
+
 .text-action {
-  position: relative;
   display: inline-flex;
   align-items: center;
   min-height: 36px;
@@ -737,21 +753,11 @@ h3 {
   color: var(--accent);
   font-size: 0.92rem;
   font-weight: 600;
-  transition: color 0.18s ease;
-}
-
-.text-action::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 4px;
-  height: 1px;
-  background: var(--accent);
-  transform-origin: left center;
-  transform: scaleX(1);
-  opacity: 0.42;
-  transition: opacity 0.2s ease, background-color 0.2s ease;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  text-decoration-color: rgba(212, 180, 122, 0.44);
+  transition: color 0.18s ease, text-decoration-color 0.2s ease;
 }
 
 /* Ambient Spotlight Glow (strictly active on desktop fine-pointer) */
@@ -1817,7 +1823,7 @@ h3 {
   position: absolute;
   top: 21px;
   left: 22px;
-  right: calc(20% - 14px);
+  right: calc(20% - 39.6px);
   height: 2px;
   background: rgba(212, 180, 122, 0.22);
   overflow: hidden;
@@ -2015,8 +2021,11 @@ h3 {
 }
 
 .channel-value a {
-  border-bottom: 1px solid rgba(212, 180, 122, 0.35);
-  transition: color 0.18s ease, border-color 0.18s ease;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  text-decoration-color: rgba(212, 180, 122, 0.38);
+  transition: color 0.18s ease, text-decoration-color 0.18s ease;
   word-break: break-word;
 }
 
@@ -2353,20 +2362,36 @@ h3 {
 .lb-dots {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 2px;
 }
 
 .lb-dot {
-  width: 8px;
-  height: 8px;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 36px;
   padding: 0;
   border: 0;
+  background: transparent;
   border-radius: var(--radius-pill);
-  background: rgba(242, 238, 231, 0.3);
+}
+
+.lb-dot::after {
+  content: '';
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(242, 238, 231, 0.32);
   transition: width 0.26s var(--ease-spring), background-color 0.2s ease;
 }
 
 .lb-dot.is-active {
+  width: 38px;
+}
+
+.lb-dot.is-active::after {
   width: 24px;
   background: var(--accent);
 }
@@ -2413,14 +2438,16 @@ h3 {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  width: max-content;
   max-width: min(92vw, 440px);
-  padding: 12px 18px;
+  padding: 11px 18px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--accent-border);
   background: linear-gradient(135deg, #1b2c42 0%, #101a28 100%);
   color: var(--ink);
   font-size: 0.89rem;
   font-weight: 500;
+  line-height: 1.35;
   box-shadow: 0 18px 42px rgba(0, 0, 0, 0.6);
   opacity: 0;
   pointer-events: none;
@@ -2474,11 +2501,7 @@ h3 {
 
   .text-action:hover {
     color: var(--accent-hover);
-  }
-
-  .text-action:hover::after {
-    opacity: 1;
-    background-color: var(--accent-hover);
+    text-decoration-color: var(--accent-hover);
   }
 
   .stage-viewport:hover img,
@@ -2519,7 +2542,7 @@ h3 {
 
   .channel-value a:hover {
     color: var(--accent);
-    border-color: var(--accent);
+    text-decoration-color: var(--accent);
   }
 
   .copy-chip:hover {
@@ -2617,7 +2640,7 @@ h3 {
   }
 
   .process-track {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 28px 24px;
   }
 
@@ -2710,6 +2733,16 @@ h3 {
     scroll-snap-align: start;
   }
 
+  .process-track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 20px;
+  }
+
+  .process-track li:last-child {
+    grid-column: 1 / -1;
+    max-width: 48ch;
+  }
+
   .footer-inner {
     flex-direction: column;
     align-items: flex-start;
@@ -2799,6 +2832,11 @@ h3 {
     gap: 22px;
   }
 
+  .process-track li:last-child {
+    grid-column: auto;
+    max-width: none;
+  }
+
   .process-track li {
     display: grid;
     grid-template-columns: 44px minmax(0, 1fr);
@@ -2845,15 +2883,43 @@ h3 {
 }
 
 @media (pointer: coarse) {
+  .brand,
+  .btn-sm,
+  .text-action,
+  .footer-links a,
+  .preview-toggle,
+  .mobile-contact-quick a,
+  .channel-value a {
+    min-height: 44px;
+  }
+
+  .mobile-contact-quick a,
+  .channel-value a {
+    display: inline-flex;
+    align-items: center;
+  }
+
   .copy-chip {
     width: 44px;
     height: 44px;
   }
 
-  .text-action,
-  .footer-links a,
-  .preview-toggle {
-    min-height: 44px;
+  .lang-switch .seg-btn {
+    min-height: 40px;
+    min-width: 42px;
+  }
+
+  .stage-tabs .seg-btn {
+    min-height: 40px;
+  }
+
+  .lb-dot {
+    width: 34px;
+    height: 44px;
+  }
+
+  .lb-dot.is-active {
+    width: 44px;
   }
 
   .caption-zoom-btn,

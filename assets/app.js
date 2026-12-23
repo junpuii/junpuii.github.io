@@ -178,7 +178,7 @@
       'work.poster.s4Desc': 'Tự động đăng vào các nhóm mục tiêu qua trình duyệt Chrome cấu hình riêng.',
       'work.poster.demoNote': 'Video demo thao tác thực tế được gửi riêng khi trao đổi công việc.',
       'work.poster.f1': 'Điều khiển hoàn toàn qua Telegram, chọn nhóm và duyệt nội dung trước khi đăng',
-      'work.poster.f2': 'Quét và quản lý danh sách nhóm đã tham gia theo từng khu vực',
+      'work.poster.f2': 'Quét và quản lý danh sách nhóm đã tham gia theo từng khu\u00a0vực',
       'work.poster.f3': 'Tạo song song bài tiếng Việt cho nhóm nội địa và tiếng Anh cho Marketplace',
       'work.poster.f4': 'Có sẵn file khởi chạy nhanh trên Windows cho người không rành kỹ thuật',
       'work.poster.requestDemo': 'Yêu cầu xem demo',
@@ -209,7 +209,7 @@
       'services.s4.i2': 'Chỉnh giao diện tương thích mượt trên điện thoại',
       'services.s4.i3': 'Tối ưu tốc độ tải trang và dung lượng hình ảnh',
       'services.s4.i4': 'Rà soát bảo mật cơ bản (SQL Injection, CSRF, phân quyền)',
-      'support.title': 'Hỗ trợ & cam kết khi làm việc',
+      'support.title': 'Hỗ trợ & cam\u00a0kết khi làm\u00a0việc',
       'support.subtitle': 'Không dừng lại ở việc giao file code — phần quan trọng là giúp bạn vận hành ổn định và yên tâm sử dụng lâu dài.',
       'support.c1.title': 'Tư vấn đúng nhu cầu thực tế',
       'support.c1.desc': 'Nghe kỹ mục tiêu kinh doanh trước khi đề xuất giải pháp, tránh tốn chi phí cho những tính năng không sử dụng.',
@@ -301,7 +301,7 @@
       'form.sendEmail': 'Gửi qua Email',
       'form.copyOnly': 'Sao chép',
       'form.copiedBtn': 'Đã sao chép',
-      'form.hint': 'Nội dung được tạo ngay trên trình duyệt của bạn, không lưu thông tin lên máy chủ trung gian.',
+      'form.hint': 'Nội dung được tạo ngay trên trình duyệt của bạn, không lưu thông tin lên máy\u00a0chủ trung\u00a0gian.',
       'footer.top': 'Về đầu trang',
       'lightbox.close': 'Đóng',
       'lightbox.prev': 'Ảnh trước',
@@ -552,6 +552,37 @@
   let highlightTimer = null;
   let activeNavLink = null;
   let lastNavFocused = null;
+  let scrollLockCount = 0;
+  let savedBodyOverflow = '';
+  let savedBodyPadRight = '';
+  let lbDidDrag = false;
+  let lbIsOpen = false;
+  let lbOpenRaf = 0;
+  let drawerIsOpen = false;
+  let drawerOpenRaf = 0;
+  const chipTimers = new WeakMap();
+
+  function lockBodyScroll() {
+    if (scrollLockCount === 0) {
+      savedBodyOverflow = document.body.style.overflow;
+      savedBodyPadRight = document.body.style.paddingRight;
+      const scrollbarW = window.innerWidth - document.documentElement.clientWidth;
+      if (scrollbarW > 0) {
+        document.body.style.paddingRight = `${scrollbarW}px`;
+      }
+      document.body.style.overflow = 'hidden';
+    }
+    scrollLockCount += 1;
+  }
+
+  function unlockBodyScroll() {
+    if (scrollLockCount === 0) return;
+    scrollLockCount -= 1;
+    if (scrollLockCount === 0) {
+      document.body.style.overflow = savedBodyOverflow;
+      document.body.style.paddingRight = savedBodyPadRight;
+    }
+  }
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -643,6 +674,12 @@
       if (s && cap) cap.textContent = `${g.title} — ${s[currentLang]}`;
     }
 
+    const activeCopyBtn = $('#btn-copy');
+    const activeCopyLabel = $('#btn-copy-label');
+    if (activeCopyBtn && activeCopyLabel && activeCopyBtn.classList.contains('is-copied')) {
+      activeCopyLabel.textContent = t('form.copiedBtn');
+    }
+
     requestAnimationFrame(() => {
       refreshAllSegPills();
       moveNavPill(activeNavLink);
@@ -665,6 +702,11 @@
       const active = tab.dataset.preview === activePreviewKey;
       tab.classList.toggle('is-active', active);
       tab.setAttribute('aria-selected', String(active));
+      tab.setAttribute('tabindex', active ? '0' : '-1');
+      if (active) {
+        const panel = $('#stage-body-panel');
+        if (panel && tab.id) panel.setAttribute('aria-labelledby', tab.id);
+      }
     });
     positionSegPill($('.stage-tabs'));
 
@@ -737,7 +779,11 @@
       b.classList.toggle('is-active', active);
       b.setAttribute('aria-pressed', String(active));
       if (active && window.innerWidth <= 768) {
-        b.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+        const strip = b.closest('.thumb-strip');
+        if (strip) {
+          const targetLeft = b.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2;
+          strip.scrollTo({ left: Math.max(0, targetLeft), behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+        }
       }
     });
 
@@ -814,12 +860,14 @@
       if (header) {
         header.classList.toggle('is-scrolled', scrollTop > 24);
       }
-      // Subtle desktop scroll depth on hero showcase
+      // Subtle desktop scroll depth on hero showcase (never override boot arrival animation)
       if (!prefersReducedMotion && supportsFineHover && heroStage && heroSection && window.innerWidth > 1024) {
         const limit = heroSection.offsetHeight + 120;
-        if (scrollTop <= limit) {
+        if (scrollTop > 2 && scrollTop <= limit) {
           const shift = Math.min(36, scrollTop * 0.08);
           heroStage.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0)`;
+        } else if (heroStage.style.transform) {
+          heroStage.style.transform = '';
         }
       } else if (heroStage && heroStage.style.transform) {
         heroStage.style.transform = '';
@@ -981,9 +1029,11 @@
         const dy = (e.clientY - (r.top + r.height / 2)) * 0.18;
         const cx = Math.max(-5, Math.min(5, dx));
         const cy = Math.max(-4, Math.min(4, dy));
+        btn.classList.add('is-magnetic');
         btn.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0)`;
       });
       btn.addEventListener('mouseleave', () => {
+        btn.classList.remove('is-magnetic');
         btn.style.transform = '';
       });
     });
@@ -1109,10 +1159,16 @@
     lbIndex = Math.max(0, Math.min(index, GALLERIES[projectKey].images.length - 1));
     lastTriggerEl = trigger || document.activeElement;
     clearTimeout(lbCloseTimer);
+    cancelAnimationFrame(lbOpenRaf);
+    hideToast();
     renderLightbox();
+    if (!lbIsOpen) {
+      lbIsOpen = true;
+      lockBodyScroll();
+    }
     lb.hidden = false;
-    document.body.style.overflow = 'hidden';
-    requestAnimationFrame(() => {
+    lbOpenRaf = requestAnimationFrame(() => {
+      if (!lbIsOpen) return;
       lb.classList.add('is-open');
       $('#lightbox-close').focus();
     });
@@ -1134,6 +1190,7 @@
         dot.type = 'button';
         dot.className = `lb-dot${i === lbIndex ? ' is-active' : ''}`;
         dot.setAttribute('aria-label', `${i + 1}: ${s[currentLang]}`);
+        if (i === lbIndex) dot.setAttribute('aria-current', 'true');
         dot.addEventListener('click', () => {
           lbIndex = i;
           renderLightbox();
@@ -1144,9 +1201,11 @@
   }
 
   function closeLightbox() {
-    if (lb.hidden) return;
+    if (!lbIsOpen) return;
+    lbIsOpen = false;
+    cancelAnimationFrame(lbOpenRaf);
     lb.classList.remove('is-open');
-    document.body.style.overflow = '';
+    unlockBodyScroll();
     const restoreTarget = lastTriggerEl;
     lbCloseTimer = setTimeout(() => {
       lb.hidden = true;
@@ -1175,6 +1234,7 @@
       startX = e.clientX;
       startY = e.clientY;
       dragging = false;
+      lbDidDrag = false;
       lockedAxis = null;
       history = [{ x: e.clientX, t: performance.now() }];
       try {
@@ -1191,6 +1251,7 @@
         lockedAxis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
         if (lockedAxis === 'y') return;
         dragging = true;
+        lbDidDrag = true;
         lbImg.classList.add('is-dragging');
       }
       if (lockedAxis !== 'x') return;
@@ -1233,6 +1294,9 @@
       } else {
         lbImg.style.transform = 'translate3d(0, 0, 0)';
       }
+      setTimeout(() => {
+        lbDidDrag = false;
+      }, 60);
     };
 
     lbStage.addEventListener('pointerup', endDrag);
@@ -1247,14 +1311,23 @@
   const drawerScrim = $('#drawer-scrim');
   let drawerCloseTimer = null;
 
+  function getDrawerFocusable() {
+    return $$('a[href], button:not([disabled])', drawer).filter((el) => el.offsetParent !== null);
+  }
+
   function openDrawer() {
     clearTimeout(drawerCloseTimer);
+    cancelAnimationFrame(drawerOpenRaf);
     lastNavFocused = document.activeElement;
+    if (!drawerIsOpen) {
+      drawerIsOpen = true;
+      lockBodyScroll();
+    }
     drawer.hidden = false;
     drawerScrim.hidden = false;
     menuToggle.setAttribute('aria-expanded', 'true');
-    document.body.style.overflow = 'hidden';
-    requestAnimationFrame(() => {
+    drawerOpenRaf = requestAnimationFrame(() => {
+      if (!drawerIsOpen) return;
       drawer.classList.add('is-open');
       drawerScrim.classList.add('is-open');
       $('#drawer-close').focus();
@@ -1262,11 +1335,13 @@
   }
 
   function closeDrawer(restoreFocus = true) {
-    if (drawer.hidden) return;
+    if (!drawerIsOpen) return;
+    drawerIsOpen = false;
+    cancelAnimationFrame(drawerOpenRaf);
     drawer.classList.remove('is-open');
     drawerScrim.classList.remove('is-open');
     menuToggle.setAttribute('aria-expanded', 'false');
-    document.body.style.overflow = '';
+    unlockBodyScroll();
     drawerCloseTimer = setTimeout(() => {
       drawer.hidden = true;
       drawerScrim.hidden = true;
@@ -1279,6 +1354,13 @@
   /* ========================================================================
      13. Dynamic Island Toast & Brief Builder
      ======================================================================== */
+  function hideToast() {
+    const toast = $('#toast');
+    if (!toast) return;
+    clearTimeout(toastTimer);
+    toast.classList.remove('is-visible');
+  }
+
   function showToast(msg) {
     const toast = $('#toast');
     const txt = $('#toast-text');
@@ -1379,8 +1461,20 @@
     btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
   });
 
-  $$('.stage-tabs .seg-btn').forEach((tab) => {
+  const stageTabBtns = $$('.stage-tabs .seg-btn');
+  stageTabBtns.forEach((tab, idx) => {
     tab.addEventListener('click', () => updateStage(tab.dataset.preview));
+    tab.addEventListener('keydown', (e) => {
+      let nextIdx = -1;
+      if (e.key === 'ArrowRight') nextIdx = (idx + 1) % stageTabBtns.length;
+      else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + stageTabBtns.length) % stageTabBtns.length;
+      else if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = stageTabBtns.length - 1;
+      if (nextIdx === -1) return;
+      e.preventDefault();
+      stageTabBtns[nextIdx].focus();
+      updateStage(stageTabBtns[nextIdx].dataset.preview);
+    });
   });
 
   $('#stage-open').addEventListener('click', (e) => {
@@ -1436,7 +1530,11 @@
   $('#lightbox-prev').addEventListener('click', () => stepLightbox(-1));
   $('#lightbox-next').addEventListener('click', () => stepLightbox(1));
   lb.addEventListener('click', (e) => {
-    if (e.target === lb) closeLightbox();
+    if (lbDidDrag) {
+      lbDidDrag = false;
+      return;
+    }
+    if (e.target === lb || e.target === lbStage) closeLightbox();
   });
 
   // Mobile drawer controls
@@ -1483,8 +1581,22 @@
       return;
     }
 
-    if (e.key === 'Escape' && !drawer.hidden) {
-      closeDrawer();
+    if (!drawer.hidden) {
+      if (e.key === 'Escape') {
+        closeDrawer();
+      } else if (e.key === 'Tab') {
+        const focusables = getDrawerFocusable();
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     }
   });
 
@@ -1512,6 +1624,15 @@
       const val = btn.dataset.copyValue;
       const ok = await copyText(val);
       showToast(ok ? t('toast.copiedValue').replace('{val}', val) : t('toast.copyFail'));
+      if (ok) {
+        btn.classList.add('is-copied');
+        const prevTimer = chipTimers.get(btn);
+        if (prevTimer) clearTimeout(prevTimer);
+        chipTimers.set(
+          btn,
+          setTimeout(() => btn.classList.remove('is-copied'), 2000)
+        );
+      }
     });
   });
 
