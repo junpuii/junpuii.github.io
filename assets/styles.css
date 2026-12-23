@@ -2327,7 +2327,7 @@ h3 {
 
 .lightbox-figure figcaption {
   width: 100%;
-  max-width: 980px;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2841,6 +2841,25 @@ h3 {
 
   .browser-chrome .browser-url {
     text-align: left;
+  }
+}
+
+@media (pointer: coarse) {
+  .copy-chip {
+    width: 44px;
+    height: 44px;
+  }
+
+  .text-action,
+  .footer-links a,
+  .preview-toggle {
+    min-height: 44px;
+  }
+
+  .caption-zoom-btn,
+  .chrome-zoom-btn {
+    min-height: 36px;
+    padding-inline: 12px;
   }
 }
 

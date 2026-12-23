@@ -104,15 +104,15 @@
       'nav.contact': 'Liên hệ',
       'nav.cta': 'Trao đổi',
       'hero.status': 'Nhận dự án web & tự\u00a0động\u00a0hóa tại TP.\u00a0HCM',
-      'hero.title': 'Website và công cụ tự\u00a0động\u00a0hóa được thiết\u00a0kế để vận\u00a0hành thật.',
+      'hero.title': 'Website và công\u00a0cụ tự\u00a0động\u00a0hóa được thiết\u00a0kế để vận\u00a0hành thật.',
       'hero.lead': 'Nhận xây dựng website bán hàng, đặt phòng, hệ thống quản lý và tool tự động hóa tích hợp AI — gọn, dễ dùng, báo giá theo yêu cầu và hỗ trợ rõ ràng sau bàn giao.',
       'hero.bio': 'Building web products and automation tools.',
       'hero.ctaPrimary': 'Nhắn trao đổi nhu cầu',
       'hero.ctaSecondary': 'Xem dự án thực tế',
       'hero.meta1Label': 'Hình thức hợp tác',
-      'hero.meta1Val': 'Làm việc trực tiếp, báo giá theo yêu cầu',
+      'hero.meta1Val': 'Làm việc trực tiếp, báo giá theo yêu\u00a0cầu',
       'hero.meta2Label': 'Khu vực',
-      'hero.meta2Val': 'TP. Hồ Chí Minh & từ xa toàn quốc',
+      'hero.meta2Val': 'TP.\u00a0Hồ\u00a0Chí\u00a0Minh & từ xa toàn\u00a0quốc',
       'hero.ariaPreview': 'Xem trước dự án',
       'hero.ariaZoom': 'Phóng to ảnh xem trước',
       'hero.zoomHint': 'Phóng to',
@@ -143,6 +143,7 @@
       'work.title': 'Dự án thực tế',
       'work.subtitle': 'Các sản phẩm web và công cụ tự động hóa đã xây dựng hoàn chỉnh. Chọn ảnh thu nhỏ để chuyển màn hình hoặc nhấn ảnh lớn để phóng to.',
       'work.viewSource': 'Xem mã nguồn GitHub',
+      'work.ariaStack': 'Công nghệ sử dụng',
       'work.hotel.kind': 'Website đặt phòng & quản trị',
       'work.hotel.ariaZoom': 'Phóng to ảnh Grand Hotel Booking',
       'work.hotel.ariaThumbs': 'Chọn ảnh Grand Hotel Booking',
@@ -305,6 +306,7 @@
       'lightbox.close': 'Đóng',
       'lightbox.prev': 'Ảnh trước',
       'lightbox.next': 'Ảnh tiếp',
+      'lightbox.ariaDots': 'Chọn ảnh',
       'toast.copied': 'Đã sao chép nội dung tin nhắn.',
       'toast.copiedValue': 'Đã sao chép {val}.',
       'toast.zalo': 'Đã sao chép — dán vào Zalo vừa mở để gửi.',
@@ -367,6 +369,7 @@
       'work.title': 'Selected projects',
       'work.subtitle': 'Recent web systems and automation tools built end to end. Select a thumbnail to switch views or click the main shot to enlarge.',
       'work.viewSource': 'View source on GitHub',
+      'work.ariaStack': 'Tech stack',
       'work.hotel.kind': 'Booking & management website',
       'work.hotel.ariaZoom': 'Enlarge Grand Hotel Booking screenshot',
       'work.hotel.ariaThumbs': 'Choose Grand Hotel Booking screenshot',
@@ -529,6 +532,7 @@
       'lightbox.close': 'Close',
       'lightbox.prev': 'Previous image',
       'lightbox.next': 'Next image',
+      'lightbox.ariaDots': 'Choose screenshot',
       'toast.copied': 'Message copied to clipboard.',
       'toast.copiedValue': 'Copied {val}.',
       'toast.zalo': 'Copied — paste it into the Zalo chat to send.',
@@ -606,7 +610,7 @@
       btn.setAttribute('aria-pressed', String(active));
     });
 
-    // Update project captions & active screenshot alt text
+    // Update project captions, thumbnail labels & active screenshot alt text
     ['hotel', 'meal'].forEach((key) => {
       const g = GALLERIES[key];
       const idx = activeProjectIndex[key] || 0;
@@ -615,13 +619,29 @@
       const cap = $(`#${key}-shot-caption`);
       if (img) img.alt = `${shot[currentLang]} — ${g.title}`;
       if (cap) cap.textContent = shot[currentLang];
+
+      $$(`[data-switch-project="${key}"]`).forEach((btn) => {
+        const i = Number(btn.dataset.switchIndex);
+        const s = g.images[i];
+        if (!s) return;
+        btn.setAttribute('aria-label', s[currentLang]);
+        const tImg = $('img', btn);
+        if (tImg) tImg.alt = `${s[currentLang]} — ${g.title}`;
+      });
     });
 
     updateStage(activePreviewKey, true);
     renderPosterStep(activePosterStep, true);
     updateBriefPreview();
 
-    if (!$('#lightbox').hidden) renderLightbox();
+    if (!$('#lightbox').hidden) {
+      renderLightbox();
+    } else {
+      const g = GALLERIES[lbProject];
+      const s = g && g.images[lbIndex];
+      const cap = $('#lightbox-caption');
+      if (s && cap) cap.textContent = `${g.title} — ${s[currentLang]}`;
+    }
 
     requestAnimationFrame(() => {
       refreshAllSegPills();
