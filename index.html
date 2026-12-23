@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="only light">
+  <meta name="theme-color" content="#e5e9ee">
+  <title data-i18n="meta.title">Jun Bùi — Thiết kế Website &amp; Công cụ Tự động hóa</title>
+  <meta name="description" content="Jun Bùi — Dịch vụ thiết kế website bán hàng, đặt phòng, hệ thống quản lý nội bộ và công cụ tự động hóa tích hợp AI theo yêu cầu.">
+  <meta property="og:title" content="Jun Bùi — Website & Automation Services">
+  <meta property="og:description" content="Website bán hàng, đặt phòng, hệ thống quản lý và tool tự động hóa theo yêu cầu. Báo giá minh bạch, hỗ trợ sau bàn giao.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://junpuii.github.io/">
+  <meta property="og:image" content="https://junpuii.github.io/assets/images/hotel-home.webp">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d2939'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='700' font-size='26' fill='%2368c3c8'%3EJB%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&display=swap">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="nav.skip">Bỏ qua đến nội dung chính</a>
+
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="Jun Bùi">
+        <span class="brand-mark" aria-hidden="true">JB</span>
+        <span class="brand-name">Jun Bùi</span>
+      </a>
+
+      <nav class="site-nav" id="site-nav" aria-label="Điều hướng chính">
+        <a href="#work" data-i18n="nav.work">Dự án</a>
+        <a href="#services" data-i18n="nav.services">Dịch vụ</a>
+        <a href="#support" data-i18n="nav.support">Hỗ trợ</a>
+        <a href="#process" data-i18n="nav.process">Quy trình</a>
+        <a href="#faq" data-i18n="nav.faq">Hỏi đáp</a>
+        <a href="#contact" data-i18n="nav.contact">Liên hệ</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="Ngôn ngữ">
+          <button type="button" class="lang-btn is-active" data-lang="vi" aria-pressed="true">VI</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Mở menu">
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero" id="top">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <h1 data-i18n="hero.title">Thiết kế website và công cụ tự động hóa phục vụ công việc thật.</h1>
+          <p class="hero-lead" data-i18n="hero.lead">Nhận xây dựng website bán hàng, đặt phòng, hệ thống quản trị và tool tự động hóa tích hợp AI theo đúng nhu cầu vận hành — gọn, dễ dùng và hỗ trợ đầy đủ sau bàn giao.</p>
+          <div class="hero-ctas">
+            <a class="btn btn-primary" href="#contact" data-i18n="hero.ctaPrimary">Nhắn trao đổi nhu cầu</a>
+            <a class="btn btn-secondary" href="#work" data-i18n="hero.ctaSecondary">Xem dự án thực tế</a>
+          </div>
+          <dl class="hero-meta">
+            <div>
+              <dt data-i18n="hero.meta1Label">Hình thức</dt>
+              <dd data-i18n="hero.meta1Val">Làm việc trực tiếp, báo giá theo yêu cầu</dd>
+            </div>
+            <div>
+              <dt data-i18n="hero.meta2Label">Khu vực</dt>
+              <dd data-i18n="hero.meta2Val">TP. Hồ Chí Minh &amp; từ xa toàn quốc</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="hero-stage" aria-label="Xem trước dự án">
+          <div class="stage-frame">
+            <div class="stage-bar">
+              <div class="stage-dots" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+              <div class="stage-tabs" role="tablist" aria-label="Chọn dự án xem trước">
+                <button type="button" class="stage-tab is-active" role="tab" aria-selected="true" data-preview="hotel">Grand Hotel</button>
+                <button type="button" class="stage-tab" role="tab" aria-selected="false" data-preview="meal">9MEAL9LIFE</button>
+              </div>
+            </div>
+            <button type="button" class="stage-viewport" id="stage-open" aria-label="Phóng to ảnh dự án">
+              <img id="stage-img" src="assets/images/hotel-home.webp" alt="Trang chủ website đặt phòng khách sạn Grand Hotel Booking" width="1280" height="800">
+            </button>
+            <div class="stage-caption">
+              <div>
+                <strong id="stage-title">Grand Hotel Booking</strong>
+                <span id="stage-desc" data-i18n="hero.previewHotelDesc">Đặt phòng, tra cứu đơn &amp; quản trị khách sạn</span>
+              </div>
+              <span class="stage-zoom-hint" data-i18n="hero.zoomHint">Nhấn ảnh để phóng to</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Selected Work -->
+    <section class="section section-work" id="work">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="work.title">Dự án thực tế</h2>
+          <p data-i18n="work.subtitle">Một số sản phẩm web và công cụ tự động hóa đã xây dựng hoàn chỉnh. Nhấn vào từng ảnh để xem chi tiết giao diện.</p>
+        </div>
+
+        <!-- Project 1: Grand Hotel Booking -->
+        <article class="project-row" data-project="hotel">
+          <div class="project-media">
+            <button type="button" class="project-main-shot" data-lightbox-project="hotel" data-lightbox-index="0" aria-label="Phóng to ảnh Grand Hotel Booking">
+              <img id="hotel-active-img" src="assets/images/hotel-home.webp" alt="Giao diện trang chủ Grand Hotel Booking" loading="lazy" width="1280" height="800">
+            </button>
+            <div class="thumb-strip" role="group" aria-label="Chọn ảnh Grand Hotel Booking">
+              <button type="button" class="thumb-btn is-active" data-switch-project="hotel" data-switch-index="0" aria-label="Trang chủ">
+                <img src="assets/images/hotel-home.webp" alt="Trang chủ Grand Hotel" loading="lazy">
+              </button>
+              <button type="button" class="thumb-btn" data-switch-project="hotel" data-switch-index="1" aria-label="Danh sách phòng">
+                <img src="assets/images/hotel-rooms.webp" alt="Danh sách phòng Grand Hotel" loading="lazy">
+              </button>
+              <button type="button" class="thumb-btn" data-switch-project="hotel" data-switch-index="2" aria-label="Chi tiết phòng">
+                <img src="assets/images/hotel-detail.webp" alt="Chi tiết phòng Grand Hotel" loading="lazy">
+              </button>
+              <button type="button" class="thumb-btn" data-switch-project="hotel" data-switch-index="3" aria-label="Đặt phòng">
+                <img src="assets/images/hotel-booking.webp" alt="Trang đặt phòng Grand Hotel" loading="lazy">
+              </button>
+              <button type="button" class="thumb-btn" data-switch-project="hotel" data-switch-index="4" aria-label="Tra cứu đơn">
+                <img src="assets/images/hotel-lookup.webp" alt="Trang tra cứu đơn Grand Hotel" loading="lazy">
+              </button>
+              <button type="button" class="thumb-btn" data-switch-project="hotel" data-switch-index="5" aria-label="Đăng nhập quản trị">
+                <img src="assets/images/hotel-login.webp" alt="Đăng nhập quản trị Grand Hotel" loading="lazy">
+              </button>
+            </div>
+          </div>
+
+          <div class="project-info">
+            <div class="project-kind" data-i18n="work.hotel.kind">Website đặt phòng &amp; quản trị</div>
+            <h3>Grand Hotel Booking</h3>
+            <p class="project-summary" data-i18n="work.hotel.summary">Hệ thống đặt phòng khách sạn hoàn chỉnh gồm giao diện khách hàng, tra cứu &amp; hủy đơn trực tuyến, API JSON và cổng quản trị phân quyền cho Admin và Lễ tân.</p>
+            <ul class="plain-list">
+              <li data-i18n="work.hotel.f1">Danh mục 28 phòng mẫu, lọc theo hạng phòng, mức giá, tiện nghi và kiểm tra phòng trống</li>
+              <li data-i18n="work.hotel.f2">Đặt phòng trực tuyến kèm tạm tính chi phí, thuế, phí dịch vụ và xác nhận đơn</li>
+              <li data-i18n="work.hotel.f3">Trang quản trị phòng, hạng phòng, đơn đặt và thống kê tổng quan</li>
+              <li data-i18n="work.hotel.f4">Tích hợp CSRF token, PDO prepared statements, rate limiting và bảo vệ thư mục bằng .htaccess</li>
+            </ul>
+            <p class="project-stack">PHP 8, MySQL (PDO), Vanilla JavaScript, Apache</p>
+            <div class="project-links">
+              <a class="btn btn-secondary btn-sm" href="https://github.com/junpuii/grand-hotel-booking" target="_blank" rel="noopener noreferrer" data-i18n="work.viewSource">Xem mã nguồn trên GitHub</a>
+              <button type="button" class="link-btn" data-select-service="booking" data-i18n="work.hotel.inquire">Tư vấn web tương tự</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Project 2: 9MEAL9LIFE -->
+        <article class="project-row project-row-reverse" data-project="meal">
+          <div class="project-media">
+            <button type="button" class="project-main-shot" data-lightbox-project="meal" data-lightbox-index="0" aria-label="Phóng to ảnh 9MEAL9LIFE">
+              <img id="meal-active-img" src="assets/images/meal-home.webp" alt="Giao diện trang chủ 9MEAL9LIFE" loading="lazy" width="1280" height="800">
+            </button>
+            <div class="thumb-strip" role="group" aria-label="Chọn ảnh 9MEAL9LIFE">
+              <button type="button" class="thumb-btn is-active" data-switch-project="meal" data-switch-index="0" aria-label="Trang chủ">
+                <img src="assets/images/meal-home.webp" alt="Trang chủ 9MEAL9LIFE" loading="lazy">
+              </button>
+              <button type="button" class="thumb-btn" data-switch-project="meal" data-switch-index="1" aria-label="Cửa hàng">
+                <img src="assets/images/meal-products.webp" alt="Cửa hàng 9MEAL9LIFE" loading="lazy">
+              </button>
+              <button type="button" class="thumb-btn" data-switch-project="meal" data-switch-index="2" aria-label="Tủ lạnh AI">
+                <img src="assets/images/meal-fridge.webp" alt="Tủ lạnh thông minh AI 9MEAL9LIFE" loading="lazy">
+              </button>
+              <button type="button" class="thumb-btn" data-switch-project="meal" data-switch-index="3" aria-label="Cẩm nang">
+                <img src="assets/images/meal-blog.webp" alt="Cẩm nang ẩm thực 9MEAL9LIFE" loading="lazy">
+              </button>
+              <button type="button" class="thumb-btn" data-switch-project="meal" data-switch-index="4" aria-label="Đăng nhập">
+                <img src="assets/images/meal-login.webp" alt="Đăng nhập 9MEAL9LIFE" loading="lazy">
+              </button>
+            </div>
+          </div>
+
+          <div class="project-info">
+            <div class="project-kind" data-i18n="work.meal.kind">Website bán hàng &amp; trợ lý AI</div>
+            <h3>9MEAL9LIFE</h3>
+            <p class="project-summary" data-i18n="work.meal.summary">Cửa hàng thực phẩm tươi sạch và mâm cơm nấu nhanh tích hợp trợ lý Bếp Trưởng AI (Groq / Gemini), gợi ý món ăn theo nguyên liệu sẵn có trong tủ lạnh và trang quản trị đa mục.</p>
+            <ul class="plain-list">
+              <li data-i18n="work.meal.f1">Danh mục 157 sản phẩm qua 8 nhóm, tìm kiếm nhanh, lọc giá, giỏ hàng, yêu thích và mã giảm giá</li>
+              <li data-i18n="work.meal.f2">Tính năng Tủ lạnh thông minh gợi ý set món phù hợp và tách phần nguyên liệu cần mua thêm</li>
+              <li data-i18n="work.meal.f3">Cẩm nang công thức cho phép thêm nhanh nguyên liệu vào giỏ hàng</li>
+              <li data-i18n="work.meal.f4">Khu vực quản trị sản phẩm, đơn hàng, khách hàng, bài viết, phản hồi và nhật ký AI</li>
+            </ul>
+            <p class="project-stack">PHP 8, MySQL (PDO), Node.js, Express 5, Gemini / Groq API</p>
+            <div class="project-links">
+              <a class="btn btn-secondary btn-sm" href="https://github.com/junpuii/9meal9life-store" target="_blank" rel="noopener noreferrer" data-i18n="work.viewSource">Xem mã nguồn trên GitHub</a>
+              <button type="button" class="link-btn" data-select-service="ecommerce" data-i18n="work.meal.inquire">Tư vấn web tương tự</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Project 3: FB Room Poster -->
+        <article class="project-row" data-project="poster">
+          <div class="project-media">
+            <div class="workflow-panel" role="img" aria-label="Luồng hoạt động của FB Room Poster từ Telegram qua Gemini AI đến Facebook">
+              <div class="workflow-header">
+                <span data-i18n="work.poster.flowTitle">Luồng vận hành thực tế</span>
+                <span class="private-note" data-i18n="work.poster.privateBadge">Mã nguồn riêng tư</span>
+              </div>
+              <ol class="workflow-steps">
+                <li>
+                  <span class="wf-num">01</span>
+                  <div>
+                    <strong data-i18n="work.poster.s1Title">Gửi ảnh &amp; thông tin qua Telegram</strong>
+                    <p data-i18n="work.poster.s1Desc">Chỉ tài khoản được cấp quyền mới điều khiển và duyệt bài từ xa.</p>
+                  </div>
+                </li>
+                <li>
+                  <span class="wf-num">02</span>
+                  <div>
+                    <strong data-i18n="work.poster.s2Title">Gemini AI viết lại nội dung</strong>
+                    <p data-i18n="work.poster.s2Desc">Tự động sinh bản tiếng Việt và tiếng Anh theo bộ quy tắc riêng.</p>
+                  </div>
+                </li>
+                <li>
+                  <span class="wf-num">03</span>
+                  <div>
+                    <strong data-i18n="work.poster.s3Title">Làm sạch &amp; xử lý ảnh</strong>
+                    <p data-i18n="work.poster.s3Desc">Chuẩn hóa ảnh trước khi đăng và tự dọn file tạm sau mỗi lượt chạy.</p>
+                  </div>
+                </li>
+                <li>
+                  <span class="wf-num">04</span>
+                  <div>
+                    <strong data-i18n="work.poster.s4Title">Đăng nhóm &amp; Marketplace</strong>
+                    <p data-i18n="work.poster.s4Desc">Tự động đăng vào các nhóm mục tiêu qua trình duyệt Chrome cấu hình riêng.</p>
+                  </div>
+                </li>
+              </ol>
+              <div class="workflow-foot" data-i18n="work.poster.demoNote">Video demo thao tác thực tế được gửi riêng khi trao đổi công việc.</div>
+            </div>
+          </div>
+
+          <div class="project-info">
+            <div class="project-kind" data-i18n="work.poster.kind">Công cụ tự động hóa nội bộ</div>
+            <h3>FB Room Poster</h3>
+            <p class="project-summary" data-i18n="work.poster.summary">Công cụ tự động hóa quy trình đăng tin cho thuê phòng và căn hộ lên Facebook Groups cùng Marketplace, vận hành trực tiếp qua Telegram Bot để tiết kiệm thời gian thao tác lặp lại mỗi ngày.</p>
+            <ul class="plain-list">
+              <li data-i18n="work.poster.f1">Điều khiển hoàn toàn qua Telegram, hỗ trợ chọn nhóm và duyệt nội dung trước khi đăng</li>
+              <li data-i18n="work.poster.f2">Quét và quản lý danh sách nhóm đã tham gia theo từng khu vực</li>
+              <li data-i18n="work.poster.f3">Tạo song song bài tiếng Việt cho nhóm nội địa và tiếng Anh cho Marketplace</li>
+              <li data-i18n="work.poster.f4">Có sẵn file khởi chạy nhanh trên Windows cho người không rành kỹ thuật</li>
+            </ul>
+            <p class="project-stack">Python, Telegram Bot API, Google Gemini, Playwright, Pillow</p>
+            <div class="project-links">
+              <button type="button" class="btn btn-secondary btn-sm" data-select-service="automation" data-i18n="work.poster.requestDemo">Yêu cầu xem demo</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Services -->
+    <section class="section section-services" id="services">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="services.title">Dịch vụ cung cấp</h2>
+          <p data-i18n="services.subtitle">Mỗi hạng mục được trao đổi kỹ theo nhu cầu thực tế để làm đúng phần cần dùng, không nhồi tính năng dư thừa.</p>
+        </div>
+
+        <div class="service-list">
+          <div class="service-row">
+            <div class="service-heading">
+              <h3 data-i18n="services.s1.title">Website kinh doanh &amp; bán hàng</h3>
+              <button type="button" class="link-btn" data-select-service="ecommerce" data-i18n="services.choose">Chọn hạng mục này</button>
+            </div>
+            <div class="service-detail">
+              <p data-i18n="services.s1.desc">Dành cho cửa hàng, cá nhân kinh doanh và doanh nghiệp nhỏ muốn có trang giới thiệu rõ ràng hoặc bán hàng trực tuyến.</p>
+              <ul class="detail-columns">
+                <li data-i18n="services.s1.i1">Landing page chạy quảng cáo hoặc giới thiệu dịch vụ</li>
+                <li data-i18n="services.s1.i2">Website cửa hàng có lọc sản phẩm, giỏ hàng và đặt hàng</li>
+                <li data-i18n="services.s1.i3">Mã giảm giá, theo dõi đơn và quản lý khách hàng</li>
+                <li data-i18n="services.s1.i4">Trang quản trị để tự cập nhật nội dung, giá và hình ảnh</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="service-row">
+            <div class="service-heading">
+              <h3 data-i18n="services.s2.title">Website đặt phòng &amp; quản lý nội bộ</h3>
+              <button type="button" class="link-btn" data-select-service="booking" data-i18n="services.choose">Chọn hạng mục này</button>
+            </div>
+            <div class="service-detail">
+              <p data-i18n="services.s2.desc">Phù hợp mô hình khách sạn, căn hộ dịch vụ, phòng trọ mini, spa hoặc đơn vị cần bảng điều khiển theo dõi dữ liệu.</p>
+              <ul class="detail-columns">
+                <li data-i18n="services.s2.i1">Trang xem phòng/dịch vụ, lọc theo tiêu chí và giá</li>
+                <li data-i18n="services.s2.i2">Biểu mẫu đặt lịch, giữ phòng và tra cứu trạng thái đơn</li>
+                <li data-i18n="services.s2.i3">Phân quyền nhiều vai trò (quản trị viên, nhân viên)</li>
+                <li data-i18n="services.s2.i4">Dashboard thống kê và xuất dữ liệu phục vụ vận hành</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="service-row">
+            <div class="service-heading">
+              <h3 data-i18n="services.s3.title">Tool tự động hóa &amp; tích hợp AI</h3>
+              <button type="button" class="link-btn" data-select-service="automation" data-i18n="services.choose">Chọn hạng mục này</button>
+            </div>
+            <div class="service-detail">
+              <p data-i18n="services.s3.desc">Giảm thao tác lặp đi lặp lại mỗi ngày bằng công cụ viết riêng cho quy trình làm việc của bạn.</p>
+              <ul class="detail-columns">
+                <li data-i18n="services.s3.i1">Bot Telegram điều khiển tác vụ và gửi thông báo tự động</li>
+                <li data-i18n="services.s3.i2">Công cụ đăng bài, xử lý ảnh và tổng hợp dữ liệu</li>
+                <li data-i18n="services.s3.i3">Tích hợp Gemini / Groq AI để viết nội dung hoặc hỗ trợ hỏi đáp</li>
+                <li data-i18n="services.s3.i4">Đóng gói file chạy thuận tiện trên máy tính Windows</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="service-row">
+            <div class="service-heading">
+              <h3 data-i18n="services.s4.title">Nâng cấp, sửa lỗi &amp; tối ưu web có sẵn</h3>
+              <button type="button" class="link-btn" data-select-service="maintenance" data-i18n="services.choose">Chọn hạng mục này</button>
+            </div>
+            <div class="service-detail">
+              <p data-i18n="services.s4.desc">Hỗ trợ các website PHP/MySQL, JavaScript đang gặp lỗi, giao diện cũ hoặc cần mở rộng thêm chức năng.</p>
+              <ul class="detail-columns">
+                <li data-i18n="services.s4.i1">Sửa lỗi chức năng, lỗi cơ sở dữ liệu và lỗi hiển thị</li>
+                <li data-i18n="services.s4.i2">Chỉnh giao diện tương thích tốt trên điện thoại</li>
+                <li data-i18n="services.s4.i3">Tối ưu tốc độ tải trang và dung lượng hình ảnh</li>
+                <li data-i18n="services.s4.i4">Rà soát bảo mật cơ bản (SQL Injection, CSRF, phân quyền)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Support & Commitments (Deep Slate Anchor Band) -->
+    <section class="section section-deep" id="support">
+      <div class="container">
+        <div class="section-head section-head-deep">
+          <h2 data-i18n="support.title">Hỗ trợ &amp; cam kết khi làm việc</h2>
+          <p data-i18n="support.subtitle">Không dừng lại ở việc giao file code — phần quan trọng là giúp bạn vận hành ổn định và yên tâm sử dụng.</p>
+        </div>
+
+        <div class="commitment-grid">
+          <div class="commitment-item">
+            <span class="check-mark" aria-hidden="true"></span>
+            <h3 data-i18n="support.c1.title">Tư vấn đúng nhu cầu thực tế</h3>
+            <p data-i18n="support.c1.desc">Nghe kỹ mục tiêu kinh doanh trước khi đề xuất giải pháp, tránh tốn chi phí cho những tính năng không sử dụng.</p>
+          </div>
+          <div class="commitment-item">
+            <span class="check-mark" aria-hidden="true"></span>
+            <h3 data-i18n="support.c2.title">Chuẩn điện thoại &amp; máy tính</h3>
+            <p data-i18n="support.c2.desc">Kiểm tra giao diện trên nhiều kích thước màn hình để khách truy cập xem rõ và thao tác mượt.</p>
+          </div>
+          <div class="commitment-item">
+            <span class="check-mark" aria-hidden="true"></span>
+            <h3 data-i18n="support.c3.title">Hỗ trợ tên miền &amp; hosting</h3>
+            <p data-i18n="support.c3.desc">Hướng dẫn mua hoặc cấu hình tên miền, hosting và đưa website lên mạng hoạt động hoàn chỉnh.</p>
+          </div>
+          <div class="commitment-item">
+            <span class="check-mark" aria-hidden="true"></span>
+            <h3 data-i18n="support.c4.title">Bàn giao đầy đủ mã nguồn</h3>
+            <p data-i18n="support.c4.desc">Chuyển giao mã nguồn, cơ sở dữ liệu và tài khoản quản trị rõ ràng sau khi hoàn tất nghiệm thu.</p>
+          </div>
+          <div class="commitment-item">
+            <span class="check-mark" aria-hidden="true"></span>
+            <h3 data-i18n="support.c5.title">Hướng dẫn &amp; hỗ trợ sau bàn giao</h3>
+            <p data-i18n="support.c5.desc">Hướng dẫn cách tự đăng bài, quản lý đơn và hỗ trợ xử lý lỗi kỹ thuật phát sinh theo thỏa thuận dự án.</p>
+          </div>
+          <div class="commitment-item">
+            <span class="check-mark" aria-hidden="true"></span>
+            <h3 data-i18n="support.c6.title">Minh bạch phạm vi &amp; bảo mật</h3>
+            <p data-i18n="support.c6.desc">Thống nhất danh sách tính năng, tiến độ và chi phí trước khi bắt tay làm; bảo mật thông tin tài khoản và dữ liệu.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Packages (All "Báo giá theo yêu cầu") -->
+    <section class="section section-packages" id="packages">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="packages.title">Gói triển khai tham khảo</h2>
+          <p data-i18n="packages.subtitle">Chi phí phụ thuộc vào số trang, tính năng và mức độ tùy chỉnh. Gửi mô tả ngắn để nhận báo giá chi tiết và thời gian dự kiến.</p>
+        </div>
+
+        <div class="packages-grid">
+          <article class="package-col">
+            <div class="package-top">
+              <h3 data-i18n="packages.p1.name">Cơ bản</h3>
+              <p class="package-price" data-i18n="packages.quote">Báo giá theo yêu cầu</p>
+              <p class="package-fit" data-i18n="packages.p1.fit">Hợp làm landing page, web giới thiệu cá nhân hoặc cửa hàng nhỏ.</p>
+            </div>
+            <ul class="plain-list">
+              <li data-i18n="packages.p1.f1">Thiết kế giao diện gọn đẹp, chuẩn điện thoại</li>
+              <li data-i18n="packages.p1.f2">Thông tin dịch vụ, thư viện ảnh và nút liên hệ Zalo/Email</li>
+              <li data-i18n="packages.p1.f3">Tối ưu tốc độ tải và thẻ chia sẻ mạng xã hội</li>
+              <li data-i18n="packages.p1.f4">Hỗ trợ đưa lên mạng và hướng dẫn chỉnh nội dung cơ bản</li>
+            </ul>
+            <button type="button" class="btn btn-secondary btn-block" data-select-package="basic" data-i18n="packages.cta">Nhận báo giá gói này</button>
+          </article>
+
+          <article class="package-col package-featured">
+            <div class="package-top">
+              <h3 data-i18n="packages.p2.name">Tiêu chuẩn</h3>
+              <p class="package-price" data-i18n="packages.quote">Báo giá theo yêu cầu</p>
+              <p class="package-fit" data-i18n="packages.p2.fit">Hợp làm web bán hàng, web đặt phòng hoặc dịch vụ có trang quản trị.</p>
+            </div>
+            <ul class="plain-list">
+              <li data-i18n="packages.p2.f1">Đầy đủ giao diện khách hàng, tìm kiếm, lọc và đặt hàng/đặt phòng</li>
+              <li data-i18n="packages.p2.f2">Trang quản trị tự cập nhật sản phẩm, phòng, giá và đơn</li>
+              <li data-i18n="packages.p2.f3">Phân quyền người dùng và bảo mật form/API cơ bản</li>
+              <li data-i18n="packages.p2.f4">Bàn giao source, cơ sở dữ liệu và hướng dẫn vận hành</li>
+            </ul>
+            <button type="button" class="btn btn-primary btn-block" data-select-package="standard" data-i18n="packages.cta">Nhận báo giá gói này</button>
+          </article>
+
+          <article class="package-col">
+            <div class="package-top">
+              <h3 data-i18n="packages.p3.name">Theo yêu cầu</h3>
+              <p class="package-price" data-i18n="packages.quote">Báo giá theo yêu cầu</p>
+              <p class="package-fit" data-i18n="packages.p3.fit">Hợp viết tool tự động hóa, tích hợp AI hoặc hệ thống quản lý riêng.</p>
+            </div>
+            <ul class="plain-list">
+              <li data-i18n="packages.p3.f1">Phân tích quy trình hiện tại và thiết kế luồng xử lý riêng</li>
+              <li data-i18n="packages.p3.f2">Bot Telegram, tự động hóa thao tác trình duyệt hoặc xử lý dữ liệu</li>
+              <li data-i18n="packages.p3.f3">Tích hợp API bên thứ ba (AI, gửi mail, thanh toán)</li>
+              <li data-i18n="packages.p3.f4">Cài đặt, hướng dẫn chạy thực tế và hỗ trợ tinh chỉnh</li>
+            </ul>
+            <button type="button" class="btn btn-secondary btn-block" data-select-package="custom" data-i18n="packages.cta">Nhận báo giá gói này</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5-Step Collaboration Process (True Sequence) -->
+    <section class="section section-process" id="process">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="process.title">Quy trình làm việc</h2>
+          <p data-i18n="process.subtitle">Rõ ràng từng mốc để bạn luôn chủ động theo dõi tiến độ và kiểm tra trước khi thanh toán đủ.</p>
+        </div>
+
+        <ol class="process-track">
+          <li>
+            <span class="step-num">01</span>
+            <h3 data-i18n="process.s1.title">Trao đổi yêu cầu</h3>
+            <p data-i18n="process.s1.desc">Làm rõ mục tiêu, mẫu tham khảo, danh sách tính năng và thời gian mong muốn.</p>
+          </li>
+          <li>
+            <span class="step-num">02</span>
+            <h3 data-i18n="process.s2.title">Chốt phạm vi &amp; chi phí</h3>
+            <p data-i18n="process.s2.desc">Gửi tóm tắt hạng mục, số vòng chỉnh sửa, tiến độ, báo giá và đặt cọc thống nhất.</p>
+          </li>
+          <li>
+            <span class="step-num">03</span>
+            <h3 data-i18n="process.s3.title">Dựng bản demo</h3>
+            <p data-i18n="process.s3.desc">Triển khai giao diện và tính năng cốt lõi để bạn xem trực tiếp và góp ý sớm.</p>
+          </li>
+          <li>
+            <span class="step-num">04</span>
+            <h3 data-i18n="process.s4.title">Hoàn thiện &amp; kiểm thử</h3>
+            <p data-i18n="process.s4.desc">Chỉnh sửa theo phản hồi, kiểm tra kỹ trên điện thoại/máy tính và xử lý lỗi trước nghiệm thu.</p>
+          </li>
+          <li>
+            <span class="step-num">05</span>
+            <h3 data-i18n="process.s5.title">Bàn giao &amp; hỗ trợ</h3>
+            <p data-i18n="process.s5.desc">Cài đặt lên host, bàn giao mã nguồn/tài liệu hướng dẫn và đồng hành sau khi đi vào chạy thật.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section section-faq" id="faq">
+      <div class="container faq-layout">
+        <div class="section-head">
+          <h2 data-i18n="faq.title">Câu hỏi thường gặp</h2>
+          <p data-i18n="faq.subtitle">Những điều khách hàng thường hỏi trước khi bắt đầu làm website hoặc tool.</p>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary data-i18n="faq.q1.q">Chưa có tên miền và hosting thì làm thế nào?</summary>
+            <p data-i18n="faq.q1.a">Không vấn đề gì. Mình sẽ tư vấn gói tên miền và hosting phù hợp với nhu cầu (để bạn đứng tên sở hữu trực tiếp), rồi hỗ trợ cài đặt và trỏ web lên hoạt động hoàn chỉnh.</p>
+          </details>
+          <details class="faq-item">
+            <summary data-i18n="faq.q2.q">Chi phí và hình thức thanh toán ra sao?</summary>
+            <p data-i18n="faq.q2.a">Mỗi dự án được báo giá riêng dựa trên số lượng trang và tính năng thực tế. Quy trình chuẩn là cọc một phần theo thỏa thuận để bắt đầu, xem demo ổn định rồi mới thanh toán phần còn lại khi bàn giao.</p>
+          </details>
+          <details class="faq-item">
+            <summary data-i18n="faq.q3.q">Thời gian hoàn thiện mất khoảng bao lâu?</summary>
+            <p data-i18n="faq.q3.a">Tùy độ phức tạp: trang giới thiệu/landing page thường nhanh hơn web bán hàng, đặt phòng có trang quản trị hoặc tool tự động hóa. Thời hạn cụ thể luôn được chốt trước khi bắt đầu.</p>
+          </details>
+          <details class="faq-item">
+            <summary data-i18n="faq.q4.q">Làm xong có phát sinh thêm tính năng mới được không?</summary>
+            <p data-i18n="faq.q4.a">Được. Mã nguồn được viết rõ ràng để dễ mở rộng sau này. Nếu yêu cầu nằm ngoài danh sách đã chốt ban đầu, mình sẽ báo trước chi phí và thời gian làm thêm để bạn dễ quyết định.</p>
+          </details>
+          <details class="faq-item">
+            <summary data-i18n="faq.q5.q">Tôi không rành kỹ thuật thì có tự quản lý được không?</summary>
+            <p data-i18n="faq.q5.a">Với web có trang quản trị, bạn có thể tự thêm/sửa sản phẩm, phòng, giá và xem đơn hàng ngay trên giao diện tiếng Việt. Khi bàn giao mình luôn kèm hướng dẫn sử dụng chi tiết.</p>
+          </details>
+          <details class="faq-item">
+            <summary data-i18n="faq.q6.q">Sau khi bàn giao có được hỗ trợ sửa lỗi không?</summary>
+            <p data-i18n="faq.q6.a">Có. Thời gian bảo hành lỗi kỹ thuật và phạm vi hỗ trợ sau bàn giao được thống nhất rõ ngay khi chốt dự án, để bạn yên tâm khi đưa vào vận hành thực tế.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact & Instant Brief Builder -->
+    <section class="section section-deep section-contact" id="contact">
+      <div class="container contact-grid">
+        <div class="contact-info">
+          <h2 data-i18n="contact.title">Bắt đầu trao đổi dự án</h2>
+          <p class="contact-lead" data-i18n="contact.lead">Gửi ngắn gọn nhu cầu của bạn qua Zalo, Email hoặc điền biểu mẫu bên cạnh để tạo sẵn nội dung tin nhắn gửi nhanh.</p>
+
+          <dl class="contact-channels">
+            <div>
+              <dt data-i18n="contact.zaloLabel">Zalo / Điện thoại</dt>
+              <dd><a href="https://zalo.me/0943786864" target="_blank" rel="noopener noreferrer">0943786864</a></dd>
+            </div>
+            <div>
+              <dt>Email</dt>
+              <dd><a href="mailto:junbui1809@gmail.com">junbui1809@gmail.com</a></dd>
+            </div>
+            <div>
+              <dt>GitHub</dt>
+              <dd><a href="https://github.com/junpuii" target="_blank" rel="noopener noreferrer">github.com/junpuii</a></dd>
+            </div>
+            <div>
+              <dt data-i18n="contact.locationLabel">Địa điểm</dt>
+              <dd data-i18n="contact.locationVal">TP. Hồ Chí Minh, Việt Nam</dd>
+            </div>
+          </dl>
+        </div>
+
+        <form class="brief-form" id="brief-form" novalidate>
+          <h3 data-i18n="form.title">Tạo nhanh tin nhắn yêu cầu</h3>
+          <div class="field-row">
+            <label for="f-name" data-i18n="form.nameLabel">Tên của bạn</label>
+            <input id="f-name" name="name" type="text" autocomplete="name" data-i18n-placeholder="form.namePlaceholder" placeholder="Ví dụ: Anh Minh / Chị Lan">
+          </div>
+          <div class="field-row">
+            <label for="f-service" data-i18n="form.serviceLabel">Hạng mục quan tâm</label>
+            <select id="f-service" name="service">
+              <option value="ecommerce" data-i18n="form.optEcommerce">Website kinh doanh &amp; bán hàng</option>
+              <option value="booking" data-i18n="form.optBooking">Website đặt phòng &amp; quản lý nội bộ</option>
+              <option value="automation" data-i18n="form.optAutomation">Tool tự động hóa &amp; tích hợp AI</option>
+              <option value="maintenance" data-i18n="form.optMaintenance">Nâng cấp, sửa lỗi &amp; tối ưu web có sẵn</option>
+              <option value="other" data-i18n="form.optOther">Nhu cầu khác</option>
+            </select>
+          </div>
+          <div class="field-row">
+            <label for="f-package" data-i18n="form.packageLabel">Gói tham khảo</label>
+            <select id="f-package" name="package">
+              <option value="unsure" data-i18n="form.pkgUnsure">Cần tư vấn chọn gói phù hợp</option>
+              <option value="basic" data-i18n="form.pkgBasic">Gói Cơ bản (báo giá theo yêu cầu)</option>
+              <option value="standard" data-i18n="form.pkgStandard">Gói Tiêu chuẩn (báo giá theo yêu cầu)</option>
+              <option value="custom" data-i18n="form.pkgCustom">Gói Theo yêu cầu (báo giá theo yêu cầu)</option>
+            </select>
+          </div>
+          <div class="field-row">
+            <label for="f-note" data-i18n="form.noteLabel">Mô tả ngắn nhu cầu</label>
+            <textarea id="f-note" name="note" rows="4" data-i18n-placeholder="form.notePlaceholder" placeholder="Mô tả ngành nghề, tính năng cần có hoặc đường dẫn tham khảo..."></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-primary" id="btn-zalo" data-i18n="form.sendZalo">Chép nội dung &amp; mở Zalo</button>
+            <button type="button" class="btn btn-outline-light" id="btn-email" data-i18n="form.sendEmail">Gửi qua Email</button>
+            <button type="button" class="btn btn-ghost-light" id="btn-copy" data-i18n="form.copyOnly">Sao chép</button>
+          </div>
+          <p class="form-hint" data-i18n="form.hint">Biểu mẫu tạo sẵn nội dung ngay trên trình duyệt của bạn, không lưu thông tin lên máy chủ trung gian.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span id="year">2026</span> Jun Bùi</p>
+      <a href="#top" data-i18n="footer.top">Về đầu trang</a>
+    </div>
+  </footer>
+
+  <!-- Screenshot Lightbox -->
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-labelledby="lightbox-caption">
+    <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Đóng">&times;</button>
+    <button type="button" class="lightbox-nav lightbox-prev" id="lightbox-prev" aria-label="Ảnh trước">&lsaquo;</button>
+    <figure class="lightbox-figure">
+      <img id="lightbox-img" src="" alt="">
+      <figcaption>
+        <span id="lightbox-caption"></span>
+        <span id="lightbox-counter"></span>
+      </figcaption>
+    </figure>
+    <button type="button" class="lightbox-nav lightbox-next" id="lightbox-next" aria-label="Ảnh tiếp">&rsaquo;</button>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
