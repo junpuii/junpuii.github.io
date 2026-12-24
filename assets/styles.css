@@ -1345,6 +1345,87 @@ ul, ol {
   color: var(--ink-on-dark);
 }
 
+/* Auto-synced GitHub Projects Bento Grid */
+.gh-more-wrap {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.gh-more-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+}
+
+.gh-more-head h3 {
+  font-size: clamp(1.15rem, 1.65vw, 1.35rem);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+
+.gh-more-head p {
+  font-size: 13.5px;
+  color: var(--ink-muted);
+}
+
+.gh-more-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+}
+
+.gh-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 22px;
+}
+
+.gh-card-top {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gh-card-media {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--r-inner);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+  margin-bottom: 2px;
+}
+
+.gh-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.gh-card h4 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+
+.gh-card-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
 /* ==========================================================================
    Services Asymmetric Bento (7/5 then 5/7)
    ========================================================================== */
@@ -2618,7 +2699,8 @@ ul, ol {
   }
   .packages-grid .compact-list,
   .commitment-grid,
-  .field-grid-2 {
+  .field-grid-2,
+  .gh-more-grid {
     grid-template-columns: minmax(0, 1fr);
   }
   .brief-form input,

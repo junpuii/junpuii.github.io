@@ -251,6 +251,11 @@
       'work.poster.f3': 'Tự động viết song song bài tiếng Việt & tiếng Anh',
       'work.poster.f4': 'Đóng gói nút khởi chạy nhanh trên máy tính Windows',
       'work.poster.requestDemo': 'Yêu cầu xem demo',
+      'work.more.title': 'Dự án khác trên GitHub',
+      'work.more.subtitle': 'Tự động cập nhật từ các kho mã nguồn công khai mới.',
+      'work.more.defaultKind': 'Dự án trên GitHub',
+      'work.more.liveDemo': 'Xem trực tiếp',
+      'work.more.inquire': 'Tư vấn tương tự',
       'services.title': 'Dịch vụ cung cấp',
       'services.subtitle': 'Làm đúng phần cần dùng, tránh tính năng dư thừa.',
       'services.choose': 'Chọn hạng mục này',
@@ -370,6 +375,7 @@
       'form.refHotel': 'Quan tâm website đặt phòng & quản trị tương tự Grand Hotel Booking.',
       'form.refMeal': 'Quan tâm website bán hàng tích hợp AI tương tự 9MEAL9LIFE.',
       'form.refPoster': 'Muốn xem demo thực tế công cụ tự động đăng bài FB Room Poster.',
+      'form.refCustom': 'Quan tâm dự án tương tự {title}.',
       'form.previewToggle': 'Xem trước nội dung tin nhắn',
       'form.sendZalo': 'Sao chép & mở Zalo',
       'form.sendEmail': 'Gửi qua Email',
@@ -478,6 +484,11 @@
       'work.poster.f3': 'Parallel Vietnamese & English listing drafts',
       'work.poster.f4': 'Packaged with one-click Windows launchers',
       'work.poster.requestDemo': 'Request a demo',
+      'work.more.title': 'More projects on GitHub',
+      'work.more.subtitle': 'Synced automatically from newly published repositories.',
+      'work.more.defaultKind': 'GitHub project',
+      'work.more.liveDemo': 'Live demo',
+      'work.more.inquire': 'Ask about similar',
       'services.title': 'Services',
       'services.subtitle': 'Scoped around what you actually need — zero unnecessary bloat.',
       'services.choose': 'Select this service',
@@ -597,6 +608,7 @@
       'form.refHotel': 'Interested in a booking & admin site similar to Grand Hotel Booking.',
       'form.refMeal': 'Interested in an AI-assisted online store similar to 9MEAL9LIFE.',
       'form.refPoster': 'Would like to see a demo of the FB Room Poster automation tool.',
+      'form.refCustom': 'Interested in a project similar to {title}.',
       'form.previewToggle': 'Preview message text',
       'form.sendZalo': 'Copy & open Zalo',
       'form.sendEmail': 'Send via Email',
@@ -645,7 +657,9 @@
   let toastTimer = 0;
   let formHighlightTimer = 0;
   let lastAutoNoteRef = '';
+  let lastAutoNoteTitle = '';
   let lastAutoNoteText = '';
+  let syncedProjects = [];
   let suppressShotClickUntil = 0;
 
   const t = (key) => (I18N[currentLang] && I18N[currentLang][key]) || key;
@@ -840,12 +854,18 @@
     const noteEl = $('#f-note');
     if (noteEl && lastAutoNoteRef && noteEl.value === lastAutoNoteText) {
       const refMap = { hotel: 'form.refHotel', meal: 'form.refMeal', poster: 'form.refPoster' };
-      const nextNote = refMap[lastAutoNoteRef] ? t(refMap[lastAutoNoteRef]) : '';
+      let nextNote = '';
+      if (lastAutoNoteRef === 'custom' && lastAutoNoteTitle) {
+        nextNote = t('form.refCustom').replace('{title}', lastAutoNoteTitle);
+      } else if (refMap[lastAutoNoteRef]) {
+        nextNote = t(refMap[lastAutoNoteRef]);
+      }
       if (nextNote) {
         noteEl.value = nextNote;
         lastAutoNoteText = nextNote;
       }
     }
+    renderSyncedProjects();
     updateBriefPreview();
     renderLightboxContent();
 
@@ -979,6 +999,153 @@
     if (wfTracker) {
       if (animate) wfTracker.update();
       else wfTracker.snap();
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     Auto-synced GitHub Projects Renderer (Build-time JSON Feed)
+     ------------------------------------------------------------------------ */
+  function safeHttpUrl(raw) {
+    if (typeof raw !== 'string' || !raw.trim()) return '';
+    try {
+      const u = new URL(raw.trim(), window.location.origin);
+      return u.protocol === 'https:' || u.protocol === 'http:' ? u.toString() : '';
+    } catch {
+      return '';
+    }
+  }
+
+  function renderSyncedProjects() {
+    const wrap = $('#gh-more-wrap');
+    const grid = $('#gh-more-grid');
+    if (!wrap || !grid) return;
+
+    grid.textContent = '';
+    if (!Array.isArray(syncedProjects) || syncedProjects.length === 0) {
+      wrap.hidden = true;
+      return;
+    }
+
+    wrap.hidden = false;
+    syncedProjects.forEach((proj) => {
+      const card = document.createElement('article');
+      card.className = 'tile tile-ivory gh-card';
+
+      const top = document.createElement('div');
+      top.className = 'gh-card-top';
+
+      const imgUrl = safeHttpUrl(proj.image);
+      if (imgUrl) {
+        const media = document.createElement('div');
+        media.className = 'gh-card-media';
+        const img = document.createElement('img');
+        img.src = imgUrl;
+        img.alt = proj.title || proj.id || '';
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.addEventListener('error', () => media.remove(), { once: true });
+        media.appendChild(img);
+        top.appendChild(media);
+      }
+
+      const kindText = (proj.kind && (proj.kind[currentLang] || proj.kind.vi || proj.kind.en)) || t('work.more.defaultKind');
+      const kindEl = document.createElement('span');
+      kindEl.className = 'kind-label';
+      kindEl.textContent = kindText;
+      top.appendChild(kindEl);
+
+      const h4 = document.createElement('h4');
+      h4.textContent = proj.title || proj.id || '';
+      top.appendChild(h4);
+
+      const sumText = (proj.summary && (proj.summary[currentLang] || proj.summary.vi || proj.summary.en)) || '';
+      if (sumText) {
+        const sumEl = document.createElement('p');
+        sumEl.className = 'project-summary';
+        sumEl.textContent = sumText;
+        top.appendChild(sumEl);
+      }
+
+      card.appendChild(top);
+
+      const foot = document.createElement('div');
+      foot.className = 'gh-card-foot';
+
+      if (Array.isArray(proj.stack) && proj.stack.length) {
+        const ul = document.createElement('ul');
+        ul.className = 'stack-chips';
+        ul.setAttribute('aria-label', t('work.ariaStack'));
+        proj.stack.slice(0, 6).forEach((tech) => {
+          const li = document.createElement('li');
+          li.textContent = String(tech);
+          ul.appendChild(li);
+        });
+        foot.appendChild(ul);
+      }
+
+      const links = document.createElement('div');
+      links.className = 'project-links';
+
+      const repoUrl = safeHttpUrl(proj.repoUrl);
+      if (repoUrl) {
+        const a = document.createElement('a');
+        a.className = 'btn btn-secondary btn-sm';
+        a.href = repoUrl;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = t('work.viewSource');
+        links.appendChild(a);
+      }
+
+      const demoUrl = safeHttpUrl(proj.demoUrl);
+      if (demoUrl) {
+        const aDemo = document.createElement('a');
+        aDemo.className = 'btn btn-ghost btn-sm';
+        aDemo.href = demoUrl;
+        aDemo.target = '_blank';
+        aDemo.rel = 'noopener noreferrer';
+        aDemo.textContent = t('work.more.liveDemo');
+        links.appendChild(aDemo);
+      }
+
+      const inquireBtn = document.createElement('button');
+      inquireBtn.type = 'button';
+      inquireBtn.className = 'text-action';
+      inquireBtn.textContent = t('work.more.inquire');
+      inquireBtn.addEventListener('click', () => {
+        const svc = ['ecommerce', 'booking', 'automation', 'maintenance', 'other'].includes(proj.service)
+          ? proj.service
+          : 'other';
+        const svcSel = $('#f-service');
+        const pkgSel = $('#f-package');
+        if (svcSel) svcSel.value = svc;
+        if (pkgSel) {
+          if (svc === 'booking') pkgSel.value = 'webapp';
+          else if (svc === 'ecommerce') pkgSel.value = 'webapp';
+          else if (svc === 'automation') pkgSel.value = 'automation_tool';
+          else pkgSel.value = 'unsure';
+        }
+        applyRefNote('custom', proj.title || proj.id || '');
+        updateBriefPreview();
+        scrollToContactAndFocus();
+      });
+      links.appendChild(inquireBtn);
+
+      foot.appendChild(links);
+      card.appendChild(foot);
+      grid.appendChild(card);
+    });
+  }
+
+  async function loadSyncedProjects() {
+    try {
+      const res = await fetch('assets/projects-github.json', { cache: 'no-cache' });
+      if (!res.ok) return;
+      const data = await res.json();
+      syncedProjects = Array.isArray(data?.projects) ? data.projects : [];
+      renderSyncedProjects();
+    } catch {
+      /* gracefully remain hidden when feed unavailable */
     }
   }
 
@@ -1518,17 +1685,22 @@
     formHighlightTimer = window.setTimeout(() => form.classList.remove('is-highlighted'), 1400);
   }
 
-  function applyRefNote(refKey) {
+  function applyRefNote(refKey, customTitle = '') {
     const note = $('#f-note');
     if (!note || !refKey) return;
     const refMap = { hotel: 'form.refHotel', meal: 'form.refMeal', poster: 'form.refPoster' };
-    const i18nKey = refMap[refKey];
-    if (!i18nKey) return;
+    let nextText = '';
+    if (refKey === 'custom' && customTitle) {
+      nextText = t('form.refCustom').replace('{title}', customTitle);
+    } else if (refMap[refKey]) {
+      nextText = t(refMap[refKey]);
+    }
+    if (!nextText) return;
     const currentVal = note.value.trim();
     if (!currentVal || currentVal === lastAutoNoteText) {
-      const nextText = t(i18nKey);
       note.value = nextText;
       lastAutoNoteRef = refKey;
+      lastAutoNoteTitle = customTitle;
       lastAutoNoteText = nextText;
     }
   }
@@ -1849,6 +2021,7 @@
     });
 
     initTiltTiles();
+    loadSyncedProjects();
     requestScrollTick();
 
     if (document.fonts && document.fonts.ready) {
