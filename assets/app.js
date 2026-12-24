@@ -351,7 +351,6 @@
       'contact.callPhone': 'Gọi trực tiếp 0943786864',
       'contact.drawerCall': 'Gọi 0943786864',
       'contact.copyEmail': 'Sao chép email',
-      'contact.fabAria': 'Nhắn nhanh qua Zalo 0943786864',
       'form.title': 'Gửi yêu\u00a0cầu dự án',
       'form.nameLabel': 'Tên của bạn',
       'form.namePlaceholder': 'Ví dụ: Anh Minh / Chị Lan',
@@ -579,7 +578,6 @@
       'contact.callPhone': 'Call 0943786864',
       'contact.drawerCall': 'Call 0943786864',
       'contact.copyEmail': 'Copy email address',
-      'contact.fabAria': 'Quick chat on Zalo 0943786864',
       'form.title': 'Project brief',
       'form.nameLabel': 'Your name',
       'form.namePlaceholder': 'e.g. Alex / Minh',
@@ -1061,20 +1059,6 @@
       });
       if (navTracker) navTracker.update();
     }
-
-    updateFloatingZalo(y);
-  }
-
-  function updateFloatingZalo(scrollY = window.scrollY || 0) {
-    const fab = $('#zalo-fab');
-    if (!fab) return;
-    const contact = $('#contact');
-    const vh = window.innerHeight || 800;
-    const nearContact = contact ? contact.getBoundingClientRect().top < vh * 0.88 : false;
-    const show = scrollY > 480 && !nearContact && !lbOpen && !drawerOpen;
-    fab.classList.toggle('is-visible', show);
-    fab.tabIndex = show ? 0 : -1;
-    fab.setAttribute('aria-hidden', String(!show));
   }
 
   function requestScrollTick() {
@@ -1139,7 +1123,6 @@
     if (!drawer || !scrim || drawerOpen) return;
 
     drawerOpen = true;
-    updateFloatingZalo();
     lastTriggerEl = trigger || toggle;
     window.clearTimeout(drawerCloseTimer);
     window.clearTimeout(drawerFocusTimer);
@@ -1166,7 +1149,6 @@
     if (!drawer || !scrim || !drawerOpen) return;
 
     drawerOpen = false;
-    updateFloatingZalo();
     window.clearTimeout(drawerFocusTimer);
     window.clearTimeout(drawerCloseTimer);
 
@@ -1369,7 +1351,6 @@
 
     if (!lbOpen) {
       lbOpen = true;
-      updateFloatingZalo();
       setBodyScrollLocked(true);
       lb.removeAttribute('inert');
       lb.setAttribute('aria-hidden', 'false');
@@ -1386,7 +1367,6 @@
     const lb = $('#lightbox');
     if (!lb || !lbOpen) return;
     lbOpen = false;
-    updateFloatingZalo();
     window.clearTimeout(lbFocusTimer);
     window.clearTimeout(lbCloseTimer);
     lb.classList.remove('is-open');

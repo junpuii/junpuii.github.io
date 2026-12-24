@@ -151,8 +151,7 @@ ul, ol {
 }
 
 .tile-charcoal :focus-visible,
-.lightbox :focus-visible,
-.zalo-fab:focus-visible {
+.lightbox :focus-visible {
   outline-color: var(--accent-dark);
 }
 
@@ -2031,54 +2030,6 @@ ul, ol {
 }
 
 /* ==========================================================================
-   Quick Floating Zalo CTA
-   ========================================================================== */
-
-.zalo-fab {
-  position: fixed;
-  right: 20px;
-  bottom: max(20px, env(safe-area-inset-bottom));
-  z-index: 85;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: var(--r-pill);
-  background: var(--charcoal);
-  border: 1px solid var(--line-dark-strong);
-  color: var(--ink-on-dark);
-  font-size: 13.5px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 16px 34px -14px rgba(15, 13, 11, 0.58);
-  opacity: 0;
-  pointer-events: none;
-  transform: translate3d(0, 14px, 0) scale(0.96);
-  transition: opacity 220ms var(--ease-out), transform 260ms var(--ease-out), background-color 160ms ease, border-color 160ms ease;
-}
-
-.zalo-fab.is-visible {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translate3d(0, 0, 0) scale(1);
-}
-
-.zalo-fab svg {
-  color: var(--accent-dark);
-  flex-shrink: 0;
-}
-
-.zalo-fab:active {
-  transform: scale(0.96);
-}
-
-.zalo-fab-phone {
-  color: var(--ink-muted-dark);
-  font-weight: 500;
-}
-
-/* ==========================================================================
    Mobile Drawer
    ========================================================================== */
 
@@ -2472,10 +2423,6 @@ ul, ol {
   .mobile-nav a:hover {
     background: rgba(28, 26, 24, 0.05);
   }
-  .zalo-fab:hover {
-    background: var(--charcoal-elev);
-    border-color: rgba(236, 132, 94, 0.45);
-  }
 }
 
 /* ==========================================================================
@@ -2514,9 +2461,6 @@ ul, ol {
   }
   .menu-toggle {
     display: inline-flex;
-  }
-  .zalo-fab {
-    display: none !important;
   }
   .faq-intro-tile {
     position: static;
