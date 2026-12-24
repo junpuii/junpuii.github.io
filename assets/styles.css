@@ -2385,9 +2385,10 @@ ul, ol {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  width: max-content;
   max-width: min(440px, calc(100vw - 28px));
   padding: 11px 18px;
-  border-radius: var(--r-pill);
+  border-radius: 22px;
   background: var(--charcoal);
   border: 1px solid var(--line-dark-strong);
   color: var(--ink-on-dark);
