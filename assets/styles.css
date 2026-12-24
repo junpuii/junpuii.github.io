@@ -93,6 +93,10 @@ body {
 }
 
 body.is-locked {
+  position: fixed;
+  left: 0;
+  right: 0;
+  width: 100%;
   overflow: hidden;
   overscroll-behavior: none;
 }
@@ -2068,15 +2072,19 @@ ul, ol {
   position: fixed;
   inset: 0;
   z-index: 140;
-  background: rgba(20, 18, 16, 0.48);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: rgba(20, 18, 16, 0.56);
   opacity: 0;
-  transition: opacity 240ms var(--ease-out);
+  visibility: hidden;
+  pointer-events: none;
+  will-change: opacity;
+  transition: opacity 240ms var(--ease-out), visibility 0s linear 240ms;
 }
 
 .drawer-scrim.is-open {
   opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 240ms var(--ease-out), visibility 0s linear 0s;
 }
 
 .mobile-drawer {
@@ -2090,18 +2098,27 @@ ul, ol {
   border-radius: var(--r-shell);
   background: var(--surface);
   border: 1px solid var(--line-strong);
-  box-shadow: 0 24px 60px -20px rgba(15, 13, 11, 0.55);
+  box-shadow: 0 20px 50px -20px rgba(15, 13, 11, 0.52);
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
   gap: 16px;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  visibility: hidden;
+  pointer-events: none;
+  will-change: transform;
+  backface-visibility: hidden;
   transform: translate3d(calc(100% + 24px), 0, 0);
-  transition: transform 340ms var(--ease-out);
+  transition: transform 300ms var(--ease-out), visibility 0s linear 300ms;
 }
 
 .mobile-drawer.is-open {
   transform: translate3d(0, 0, 0);
+  visibility: visible;
+  pointer-events: auto;
+  transition: transform 300ms var(--ease-out), visibility 0s linear 0s;
 }
 
 .mobile-drawer-head {
@@ -2190,11 +2207,17 @@ ul, ol {
   backdrop-filter: blur(18px) saturate(120%);
   -webkit-backdrop-filter: blur(18px) saturate(120%);
   opacity: 0;
-  transition: opacity 220ms var(--ease-out);
+  visibility: hidden;
+  pointer-events: none;
+  will-change: opacity;
+  transition: opacity 220ms var(--ease-out), visibility 0s linear 220ms;
 }
 
 .lightbox.is-open {
   opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 220ms var(--ease-out), visibility 0s linear 0s;
 }
 
 .lightbox-figure {
@@ -2778,6 +2801,11 @@ ul, ol {
     min-height: 40px;
     display: inline-flex;
     align-items: center;
+  }
+  .lightbox {
+    background: rgba(20, 18, 16, 0.94);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 }
 

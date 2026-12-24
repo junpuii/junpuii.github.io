@@ -621,34 +621,44 @@
   let lbProject = 'hotel';
   let lbIndex = 0;
   let lbOpen = false;
-  let lbOpenRaf = 0;
+  let lbFocusTimer = 0;
   let lbCloseTimer = 0;
   let lbDidDrag = false;
   let lastTriggerEl = null;
 
   let drawerOpen = false;
-  let drawerOpenRaf = 0;
+  let drawerFocusTimer = 0;
   let drawerCloseTimer = 0;
 
-  let scrollLockCount = 0;
+  let bodyScrollLocked = false;
+  let lockedScrollY = 0;
   let toastTimer = 0;
 
   const t = (key) => (I18N[currentLang] && I18N[currentLang][key]) || key;
 
-  function lockBodyScroll() {
-    if (scrollLockCount === 0) {
+  function setBodyScrollLocked(shouldLock, { restoreScroll = true } = {}) {
+    if (shouldLock === bodyScrollLocked) return;
+    bodyScrollLocked = shouldLock;
+    if (shouldLock) {
+      lockedScrollY = window.scrollY || window.pageYOffset || 0;
       const sbWidth = window.innerWidth - document.documentElement.clientWidth;
+      document.body.style.top = `-${lockedScrollY}px`;
       document.body.classList.add('is-locked');
       if (sbWidth > 0) document.body.style.paddingRight = `${sbWidth}px`;
-    }
-    scrollLockCount += 1;
-  }
-
-  function unlockBodyScroll() {
-    scrollLockCount = Math.max(0, scrollLockCount - 1);
-    if (scrollLockCount === 0) {
+    } else {
       document.body.classList.remove('is-locked');
+      document.body.style.top = '';
       document.body.style.paddingRight = '';
+      if (restoreScroll) {
+        const html = document.documentElement;
+        const prevBehavior = html.style.scrollBehavior;
+        html.style.scrollBehavior = 'auto';
+        void html.offsetHeight;
+        window.scrollTo(0, lockedScrollY);
+        requestAnimationFrame(() => {
+          html.style.scrollBehavior = prevBehavior;
+        });
+      }
     }
   }
 
@@ -958,6 +968,7 @@
 
   function updateScrollEffects() {
     scrollRaf = 0;
+    if (bodyScrollLocked) return;
     const y = window.scrollY || 0;
     const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     const ratio = Math.max(0, Math.min(1, y / docH));
@@ -1094,7 +1105,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     Mobile Navigation Drawer (Dialog Focus Trap + Escape + Scroll Lock)
+     Mobile Navigation Drawer (Dialog Focus Trap + Escape + iOS Scroll Lock)
      ------------------------------------------------------------------------ */
   function openDrawer(trigger) {
     const drawer = $('#mobile-drawer');
@@ -1106,22 +1117,24 @@
     updateFloatingZalo();
     lastTriggerEl = trigger || toggle;
     window.clearTimeout(drawerCloseTimer);
-    cancelAnimationFrame(drawerOpenRaf);
+    window.clearTimeout(drawerFocusTimer);
 
-    scrim.hidden = false;
-    drawer.hidden = false;
-    lockBodyScroll();
+    setBodyScrollLocked(true);
+    drawer.removeAttribute('inert');
+    drawer.setAttribute('aria-hidden', 'false');
+    scrim.setAttribute('aria-hidden', 'false');
+    scrim.classList.add('is-open');
+    drawer.classList.add('is-open');
     if (toggle) toggle.setAttribute('aria-expanded', 'true');
 
-    drawerOpenRaf = requestAnimationFrame(() => {
-      scrim.classList.add('is-open');
-      drawer.classList.add('is-open');
+    drawerFocusTimer = window.setTimeout(() => {
+      if (!drawerOpen) return;
       const closeBtn = $('#drawer-close');
-      if (closeBtn) closeBtn.focus();
-    });
+      if (closeBtn) closeBtn.focus({ preventScroll: true });
+    }, isReducedMotion() ? 10 : 310);
   }
 
-  function closeDrawer({ restoreFocus = true } = {}) {
+  function closeDrawer({ restoreFocus = true, scrollTarget = null } = {}) {
     const drawer = $('#mobile-drawer');
     const scrim = $('#drawer-scrim');
     const toggle = $('#menu-toggle');
@@ -1129,20 +1142,29 @@
 
     drawerOpen = false;
     updateFloatingZalo();
-    cancelAnimationFrame(drawerOpenRaf);
+    window.clearTimeout(drawerFocusTimer);
+    window.clearTimeout(drawerCloseTimer);
+
     scrim.classList.remove('is-open');
     drawer.classList.remove('is-open');
+    drawer.setAttribute('aria-hidden', 'true');
+    drawer.setAttribute('inert', '');
+    scrim.setAttribute('aria-hidden', 'true');
     if (toggle) toggle.setAttribute('aria-expanded', 'false');
+
+    if (scrollTarget) {
+      if (!lbOpen) setBodyScrollLocked(false, { restoreScroll: true });
+      scrollTarget.scrollIntoView({ behavior: isReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+      return;
+    }
 
     drawerCloseTimer = window.setTimeout(() => {
       if (drawerOpen) return;
-      drawer.hidden = true;
-      scrim.hidden = true;
-      unlockBodyScroll();
+      if (!lbOpen) setBodyScrollLocked(false, { restoreScroll: true });
       if (restoreFocus && lastTriggerEl && typeof lastTriggerEl.focus === 'function') {
-        lastTriggerEl.focus();
+        lastTriggerEl.focus({ preventScroll: true });
       }
-    }, isReducedMotion() ? 10 : 280);
+    }, isReducedMotion() ? 10 : 300);
   }
 
   /* ------------------------------------------------------------------------
@@ -1204,7 +1226,7 @@
     if (!lb || !GALLERIES[proj]) return;
 
     window.clearTimeout(lbCloseTimer);
-    cancelAnimationFrame(lbOpenRaf);
+    window.clearTimeout(lbFocusTimer);
     lastTriggerEl = trigger || document.activeElement;
     lbProject = proj;
     lbIndex = ((idx % GALLERIES[proj].images.length) + GALLERIES[proj].images.length) % GALLERIES[proj].images.length;
@@ -1215,13 +1237,15 @@
     if (!lbOpen) {
       lbOpen = true;
       updateFloatingZalo();
-      lb.hidden = false;
-      lockBodyScroll();
-      lbOpenRaf = requestAnimationFrame(() => {
-        lb.classList.add('is-open');
+      setBodyScrollLocked(true);
+      lb.removeAttribute('inert');
+      lb.setAttribute('aria-hidden', 'false');
+      lb.classList.add('is-open');
+      lbFocusTimer = window.setTimeout(() => {
+        if (!lbOpen) return;
         const closeBtn = $('#lightbox-close');
-        if (closeBtn) closeBtn.focus();
-      });
+        if (closeBtn) closeBtn.focus({ preventScroll: true });
+      }, isReducedMotion() ? 10 : 230);
     }
   }
 
@@ -1230,15 +1254,17 @@
     if (!lb || !lbOpen) return;
     lbOpen = false;
     updateFloatingZalo();
-    cancelAnimationFrame(lbOpenRaf);
+    window.clearTimeout(lbFocusTimer);
+    window.clearTimeout(lbCloseTimer);
     lb.classList.remove('is-open');
+    lb.setAttribute('aria-hidden', 'true');
+    lb.setAttribute('inert', '');
 
     lbCloseTimer = window.setTimeout(() => {
       if (lbOpen) return;
-      lb.hidden = true;
-      unlockBodyScroll();
+      if (!drawerOpen) setBodyScrollLocked(false, { restoreScroll: true });
       if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') {
-        lastTriggerEl.focus();
+        lastTriggerEl.focus({ preventScroll: true });
       }
     }, isReducedMotion() ? 10 : 220);
   }
@@ -1604,7 +1630,16 @@
     $('#drawer-close')?.addEventListener('click', () => closeDrawer());
     $('#drawer-scrim')?.addEventListener('click', () => closeDrawer());
     $$('[data-drawer-link]').forEach((link) => {
-      link.addEventListener('click', () => closeDrawer({ restoreFocus: false }));
+      link.addEventListener('click', (e) => {
+        const href = link.getAttribute('href') || '';
+        const target = href.startsWith('#') ? $(href) : null;
+        if (target) {
+          e.preventDefault();
+          closeDrawer({ restoreFocus: false, scrollTarget: target });
+        } else {
+          closeDrawer({ restoreFocus: false });
+        }
+      });
     });
 
     /* Lightbox controls */
