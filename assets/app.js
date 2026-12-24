@@ -348,6 +348,8 @@
       'contact.locationVal': 'TP.\u00a0Hồ\u00a0Chí\u00a0Minh, Việt Nam',
       'contact.directNote': 'Làm việc trực tiếp — thống nhất rõ phạm vi, tiến độ và chi phí trước khi triển khai.',
       'contact.copyPhone': 'Sao chép số điện thoại',
+      'contact.callPhone': 'Gọi trực tiếp 0943786864',
+      'contact.drawerCall': 'Gọi 0943786864',
       'contact.copyEmail': 'Sao chép email',
       'contact.fabAria': 'Nhắn nhanh qua Zalo 0943786864',
       'form.title': 'Gửi yêu\u00a0cầu dự án',
@@ -366,6 +368,9 @@
       'form.pkgAutomation': 'Công cụ tự động hóa & tích hợp AI',
       'form.noteLabel': 'Mô tả ngắn nhu cầu',
       'form.notePlaceholder': 'Ngành nghề, tính năng cần có hoặc đường dẫn tham khảo...',
+      'form.refHotel': 'Quan tâm website đặt phòng & quản trị tương tự Grand Hotel Booking.',
+      'form.refMeal': 'Quan tâm website bán hàng tích hợp AI tương tự 9MEAL9LIFE.',
+      'form.refPoster': 'Muốn xem demo thực tế công cụ tự động đăng bài FB Room Poster.',
       'form.previewToggle': 'Xem trước nội dung tin nhắn',
       'form.sendZalo': 'Sao chép & mở Zalo',
       'form.sendEmail': 'Gửi qua Email',
@@ -381,6 +386,7 @@
       'toast.copied': 'Đã sao chép nội dung tin nhắn.',
       'toast.copiedValue': 'Đã sao chép {val}.',
       'toast.zalo': 'Đã sao chép — dán vào Zalo vừa mở để gửi.',
+      'toast.prefilled': 'Đã chọn sẵn hạng mục trong biểu mẫu.',
       'toast.copyFail': 'Không thể tự sao chép. Vui lòng gửi qua Email hoặc Zalo 0943786864.',
     },
     en: {
@@ -570,6 +576,8 @@
       'contact.locationVal': 'Ho Chi Minh City, Vietnam',
       'contact.directNote': 'Direct collaboration — scope, timeline, and quote aligned clearly before work starts.',
       'contact.copyPhone': 'Copy phone number',
+      'contact.callPhone': 'Call 0943786864',
+      'contact.drawerCall': 'Call 0943786864',
       'contact.copyEmail': 'Copy email address',
       'contact.fabAria': 'Quick chat on Zalo 0943786864',
       'form.title': 'Project brief',
@@ -588,6 +596,9 @@
       'form.pkgAutomation': 'Automation tools & AI integration',
       'form.noteLabel': 'Short project note',
       'form.notePlaceholder': 'Your business, needed features, or reference links...',
+      'form.refHotel': 'Interested in a booking & admin site similar to Grand Hotel Booking.',
+      'form.refMeal': 'Interested in an AI-assisted online store similar to 9MEAL9LIFE.',
+      'form.refPoster': 'Would like to see a demo of the FB Room Poster automation tool.',
       'form.previewToggle': 'Preview message text',
       'form.sendZalo': 'Copy & open Zalo',
       'form.sendEmail': 'Send via Email',
@@ -603,6 +614,7 @@
       'toast.copied': 'Message copied to clipboard.',
       'toast.copiedValue': 'Copied {val}.',
       'toast.zalo': 'Copied — paste it into the Zalo chat to send.',
+      'toast.prefilled': 'Pre-filled your selection in the brief form.',
       'toast.copyFail': 'Could not copy automatically. Please use Email or Zalo 0943786864.',
     },
   };
@@ -633,6 +645,10 @@
   let bodyScrollLocked = false;
   let lockedScrollY = 0;
   let toastTimer = 0;
+  let formHighlightTimer = 0;
+  let lastAutoNoteRef = '';
+  let lastAutoNoteText = '';
+  let suppressShotClickUntil = 0;
 
   const t = (key) => (I18N[currentLang] && I18N[currentLang][key]) || key;
 
@@ -823,6 +839,15 @@
 
     renderStagePreview(activePreviewKey, { animate: false });
     renderPosterStep(activePosterStep, { animate: false });
+    const noteEl = $('#f-note');
+    if (noteEl && lastAutoNoteRef && noteEl.value === lastAutoNoteText) {
+      const refMap = { hotel: 'form.refHotel', meal: 'form.refMeal', poster: 'form.refPoster' };
+      const nextNote = refMap[lastAutoNoteRef] ? t(refMap[lastAutoNoteRef]) : '';
+      if (nextNote) {
+        noteEl.value = nextNote;
+        lastAutoNoteText = nextNote;
+      }
+    }
     updateBriefPreview();
     renderLightboxContent();
 
@@ -1167,6 +1192,114 @@
     }, isReducedMotion() ? 10 : 300);
   }
 
+  /* Swipe right on Mobile Drawer to dismiss smoothly */
+  function initDrawerSwipe() {
+    const drawer = $('#mobile-drawer');
+    const scrim = $('#drawer-scrim');
+    if (!drawer || !scrim) return;
+
+    let tracking = false;
+    let lockedAxis = '';
+    let startX = 0;
+    let startY = 0;
+    let lastX = 0;
+    let startTime = 0;
+
+    drawer.addEventListener('touchstart', (e) => {
+      if (!drawerOpen || e.touches.length !== 1) return;
+      const touch = e.touches[0];
+      tracking = true;
+      lockedAxis = '';
+      startX = touch.clientX;
+      startY = touch.clientY;
+      lastX = touch.clientX;
+      startTime = performance.now();
+    }, { passive: true });
+
+    drawer.addEventListener('touchmove', (e) => {
+      if (!tracking || !drawerOpen || e.touches.length !== 1) return;
+      const touch = e.touches[0];
+      const dx = touch.clientX - startX;
+      const dy = touch.clientY - startY;
+
+      if (!lockedAxis) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        if (dx > 8 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+          lockedAxis = 'x';
+          drawer.style.transition = 'none';
+          scrim.style.transition = 'none';
+        } else {
+          lockedAxis = 'y';
+          return;
+        }
+      }
+
+      if (lockedAxis !== 'x') return;
+      e.preventDefault();
+      const clampedDx = Math.max(0, dx);
+      lastX = touch.clientX;
+      const width = drawer.getBoundingClientRect().width || 320;
+      const opacity = Math.max(0, 1 - clampedDx / width);
+      drawer.style.transform = `translate3d(${clampedDx.toFixed(1)}px, 0, 0)`;
+      scrim.style.opacity = opacity.toFixed(3);
+    }, { passive: false });
+
+    const finishSwipe = () => {
+      if (!tracking) return;
+      tracking = false;
+      if (lockedAxis !== 'x') return;
+      lockedAxis = '';
+
+      const dx = Math.max(0, lastX - startX);
+      const dt = Math.max(16, performance.now() - startTime);
+      const velocity = (dx / dt) * 1000;
+
+      drawer.style.transition = '';
+      scrim.style.transition = '';
+      drawer.style.transform = '';
+      scrim.style.opacity = '';
+
+      if (dx > 76 || velocity > 420) {
+        closeDrawer({ restoreFocus: false });
+      }
+    };
+
+    drawer.addEventListener('touchend', finishSwipe, { passive: true });
+    drawer.addEventListener('touchcancel', finishSwipe, { passive: true });
+  }
+
+  /* Swipe left/right directly on Project main screenshots */
+  function initProjectSwipe() {
+    $$('.project-main-shot[data-lightbox-project]').forEach((shotBtn) => {
+      const proj = shotBtn.dataset.lightboxProject;
+      if (!GALLERIES[proj]) return;
+
+      let startX = 0;
+      let startY = 0;
+      let tracking = false;
+
+      shotBtn.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        tracking = true;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+      }, { passive: true });
+
+      shotBtn.addEventListener('touchend', (e) => {
+        if (!tracking || !e.changedTouches.length) return;
+        tracking = false;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+          suppressShotClickUntil = Date.now() + 350;
+          renderProjectShot(proj, activeProjectIndex[proj] + (dx < 0 ? 1 : -1));
+        }
+      }, { passive: true });
+
+      shotBtn.addEventListener('touchcancel', () => { tracking = false; }, { passive: true });
+    });
+  }
+
   /* ------------------------------------------------------------------------
      Swipeable Elastic Lightbox (1:1 Drag + Velocity Projection + Rubber-band)
      ------------------------------------------------------------------------ */
@@ -1397,11 +1530,36 @@
     }
   }
 
+  function highlightBriefForm() {
+    const form = $('#brief-form');
+    if (!form) return;
+    form.classList.add('is-highlighted');
+    window.clearTimeout(formHighlightTimer);
+    formHighlightTimer = window.setTimeout(() => form.classList.remove('is-highlighted'), 1400);
+  }
+
+  function applyRefNote(refKey) {
+    const note = $('#f-note');
+    if (!note || !refKey) return;
+    const refMap = { hotel: 'form.refHotel', meal: 'form.refMeal', poster: 'form.refPoster' };
+    const i18nKey = refMap[refKey];
+    if (!i18nKey) return;
+    const currentVal = note.value.trim();
+    if (!currentVal || currentVal === lastAutoNoteText) {
+      const nextText = t(i18nKey);
+      note.value = nextText;
+      lastAutoNoteRef = refKey;
+      lastAutoNoteText = nextText;
+    }
+  }
+
   function scrollToContactAndFocus() {
     const contact = $('#contact');
     if (contact) {
       contact.scrollIntoView({ behavior: isReducedMotion() ? 'auto' : 'smooth', block: 'start' });
     }
+    highlightBriefForm();
+    showToast(t('toast.prefilled'));
     window.setTimeout(() => {
       const note = $('#f-note');
       if (note) note.focus({ preventScroll: true });
@@ -1515,6 +1673,7 @@
     /* Project lightbox openers */
     $$('[data-lightbox-project]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
+        if (Date.now() < suppressShotClickUntil) return;
         openLightbox(btn.dataset.lightboxProject, Number(btn.dataset.lightboxIndex), e.currentTarget);
       });
     });
@@ -1524,11 +1683,21 @@
       btn.addEventListener('click', () => renderPosterStep(Number(btn.dataset.wfStep)));
     });
 
-    /* Service & package quick selection */
+    /* Service & package quick selection with smart bi-directional sync */
     $$('[data-select-service]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const sel = $('#f-service');
-        if (sel) sel.value = btn.dataset.selectService;
+        const svc = btn.dataset.selectService;
+        const ref = btn.dataset.inquireRef || '';
+        const svcSel = $('#f-service');
+        const pkgSel = $('#f-package');
+        if (svcSel) svcSel.value = svc;
+        if (pkgSel) {
+          if (svc === 'booking') pkgSel.value = 'webapp';
+          else if (svc === 'ecommerce' && pkgSel.value !== 'showcase') pkgSel.value = 'webapp';
+          else if (svc === 'automation') pkgSel.value = 'automation_tool';
+          else if (svc === 'maintenance') pkgSel.value = 'unsure';
+        }
+        if (ref) applyRefNote(ref);
         updateBriefPreview();
         scrollToContactAndFocus();
       });
@@ -1542,6 +1711,7 @@
         if (pkgSel) pkgSel.value = pkg;
         if (svcSel) {
           if (pkg === 'showcase') svcSel.value = 'ecommerce';
+          else if (pkg === 'webapp' && svcSel.value !== 'booking') svcSel.value = 'ecommerce';
           else if (pkg === 'automation_tool') svcSel.value = 'automation';
         }
         updateBriefPreview();
@@ -1654,6 +1824,8 @@
       if (e.target.id === 'lightbox') closeLightbox();
     });
     initLightboxSwipe();
+    initDrawerSwipe();
+    initProjectSwipe();
 
     /* Keyboard navigation & dialog traps */
     document.addEventListener('keydown', (e) => {

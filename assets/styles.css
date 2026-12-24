@@ -1098,6 +1098,7 @@ ul, ol {
   overflow: hidden;
   border: 1px solid var(--line);
   background: var(--surface-soft);
+  touch-action: pan-y;
 }
 
 .media-foot {
@@ -1792,6 +1793,13 @@ ul, ol {
   min-width: 0;
 }
 
+.channel-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
 .channel-value a,
 .channel-row > dd {
   font-size: 14px;
@@ -1845,6 +1853,12 @@ ul, ol {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  transition: border-color 280ms var(--ease-out), box-shadow 280ms var(--ease-out);
+}
+
+.brief-form.is-highlighted {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-tile);
 }
 
 .brief-form h3 {
